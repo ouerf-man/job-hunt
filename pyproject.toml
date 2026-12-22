@@ -1,0 +1,12 @@
+[project]
+name = "job-hunt-dev"
+version = "0.1.0"
+requires-python = ">=3.10,<3.14"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8", "python-jobspy>=1.1.80", "pypdf>=4", "fonttools", "markitdown[pdf,docx]>=0.1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["scripts"]

@@ -1,0 +1,8 @@
+{
+  "name": "job-hunt",
+  "owner": { "name": "Raed Ouerfelli" },
+  "description": "Job search plugin for Claude",
+  "plugins": [
+    { "name": "job-hunt", "source": "./", "description": "Job search, ATS resume, interview prep and replies on one page." }
+  ]
+}

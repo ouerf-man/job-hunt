@@ -1,0 +1,140 @@
+"""Filter and score job postings for one profile. Pure functions, no network."""
+from __future__ import annotations
+
+import hashlib
+import re
+
+# Countries Indeed covers through JobSpy, spelled the way JobSpy expects them.
+INDEED_COUNTRIES = (
+    "argentina", "australia", "austria", "bahrain", "belgium", "brazil", "canada", "chile", "china", "colombia",
+    "costa rica", "czech republic", "denmark", "ecuador", "egypt", "finland", "france", "germany", "greece",
+    "hong kong", "hungary", "india", "indonesia", "ireland", "israel", "italy", "japan", "kuwait", "luxembourg",
+    "malaysia", "mexico", "morocco", "netherlands", "new zealand", "nigeria", "norway", "oman", "pakistan",
+    "panama", "peru", "philippines", "poland", "portugal", "qatar", "romania", "saudi arabia", "singapore",
+    "south africa", "south korea", "spain", "sweden", "switzerland", "taiwan", "thailand", "türkiye", "ukraine",
+    "united arab emirates", "uk", "usa", "uruguay", "venezuela", "vietnam",
+)
+DROP_TITLE = re.compile(
+    r"\b(intern|internship|stage|stagiaire|alternan\w*|apprenti\w*|working student|"
+    r"junior|graduate|trainee|becari\w*|prácticas|practicas|principal|director|head of|vp|cto|"
+    r"manager|sales|recruit\w*|teacher|formateur|professeur|tutor)\b", re.I)
+ENG_TITLE = re.compile(
+    r"(software|backend|back-end|back end|frontend|front-end|full[- ]?stack|developer|"
+    r"développeu|desarrollador|entwickler|engineer|ingénieur|ingeniero|devops|sre|platform|mobile|"
+    r"ios|android|java|python|golang|\.net|node|react|php|ruby|scala|kotlin)", re.I)
+SENIOR = re.compile(r"\b(senior|sr\.?|confirmé|confirme|expérimenté|experimente|experienced|"
+                    r"sénior|mid|ii|iii)\b", re.I)
+YEARS = re.compile(r"(\d{1,2})\s*(?:\+|-\s*\d{1,2})?\s*(?:years?|yrs?|ans|años|anos|jahre)", re.I)
+VISA = re.compile(r"(visa sponsor|sponsorship|relocation|relocate|relocalisation|"
+                  r"reubicación|work permit|blue card)", re.I)
+NO_VISA = re.compile(r"(no (visa )?sponsorship|unable to sponsor|cannot sponsor|not able to "
+                     r"sponsor|must (already )?(have|hold) (the )?(right|authori[sz]ation) to work|"
+                     r"eu citizens? only|valid work permit|must be (based|located) in (the )?("
+                     + "|".join(INDEED_COUNTRIES) +
+                     r"|eu|european union|us|united states|united kingdom)\b|"
+                     r"droit de travailler en france|autorisation de travail)", re.I)
+LANG_REQ = {
+    "fr": re.compile(r"(français (courant|natif|obligatoire|requis|exigé)|fluent (in )?french|"
+                     r"french (is )?(required|mandatory|fluency)|maîtrise du français)", re.I),
+    "es": re.compile(r"(spanish (is )?(required|mandatory)|fluent (in )?spanish|"
+                     r"español (fluido|nativo|imprescindible)|castellano (fluido|nativo|imprescindible))", re.I),
+    "de": re.compile(r"(german (is )?(required|mandatory)|fluent (in )?german|"
+                     r"fließend(e|es)? deutsch|deutsch (fließend|verhandlungssicher))", re.I),
+    "nl": re.compile(r"(dutch (is )?(required|mandatory)|fluent (in )?dutch|vloeiend nederlands)", re.I),
+    "it": re.compile(r"(italian (is )?(required|mandatory)|fluent (in )?italian|italiano fluente)", re.I),
+    "pt": re.compile(r"(portuguese (is )?(required|mandatory)|fluent (in )?portuguese|"
+                     r"português fluente)", re.I),
+}
+
+
+def job_id(company: str, title: str, place: str) -> str:
+    key = "|".join(re.sub(r"\W+", " ", s or "").strip().lower() for s in (company, title, place))
+    return hashlib.sha1(key.encode("utf-8")).hexdigest()[:12]
+
+
+def keep_title(title: str) -> bool:
+    title = title or ""
+    return bool(ENG_TITLE.search(title)) and not DROP_TITLE.search(title)
+
+
+def years_asked(text: str) -> int | None:
+    found = [int(y) for y in YEARS.findall(text or "") if 1 <= int(y) <= 15]
+    return min(found) if found else None
+
+
+def score_job(job: dict, profile: dict) -> dict:
+    title, desc = job.get("title") or "", job.get("description") or ""
+    years = int(profile.get("years") or 0)
+    spoken = set(profile.get("languages") or [])
+    out, s, reasons = dict(job), 0, []
+
+    if years >= 4 and SENIOR.search(title):
+        s += 3
+        reasons.append({"code": "senior_title"})
+
+    need = years_asked(desc)
+    out["yearsAsked"] = need
+    if need is not None:
+        if need > years + 2:
+            s -= 3
+            reasons.append({"code": "years_high", "n": need})
+        elif need >= years - 2:
+            s += 3
+            reasons.append({"code": "years_fit", "n": need})
+        else:
+            s += 1
+            reasons.append({"code": "years_low", "n": need})
+
+    can_work = any(t.get("canWork") and t.get("label") == job.get("place")
+                   for t in profile.get("targets") or [])
+    if can_work:  # already allowed to work there: visa words change nothing
+        out["visa"] = None
+    elif NO_VISA.search(desc):
+        s -= 4
+        reasons.append({"code": "no_visa"})
+        out["visa"] = "no"
+    elif VISA.search(desc):
+        s += 3
+        reasons.append({"code": "visa"})
+        out["visa"] = "yes"
+    elif job.get("visaTag"):
+        s += 1
+        reasons.append({"code": "visa_tag"})
+        out["visa"] = "tag"
+    else:
+        out["visa"] = None
+
+    out["langRequired"] = None
+    for lang, rx in LANG_REQ.items():
+        if rx.search(desc):
+            if lang in spoken:
+                reasons.append({"code": "lang_ok", "lang": lang})
+            else:
+                s -= 2
+                reasons.append({"code": "lang_required", "lang": lang})
+                out["langRequired"] = lang
+            break
+
+    if job.get("salary"):
+        s += 1
+        reasons.append({"code": "salary"})
+
+    out["score"], out["reasons"] = s, reasons
+    return out
+
+
+def rank(jobs: list[dict], profile: dict, limit: int = 150) -> list[dict]:
+    seen, out = set(), []
+    for j in jobs:
+        if not j.get("url") or not keep_title(j.get("title", "")):
+            continue
+        jid = job_id(j.get("company", ""), j.get("title", ""), j.get("place", ""))
+        if jid in seen:
+            continue
+        seen.add(jid)
+        scored = score_job(j, profile)
+        scored["id"] = jid
+        scored["description"] = (scored.get("description") or "")[:1500]
+        out.append(scored)
+    out.sort(key=lambda j: (j["score"], j.get("posted") or ""), reverse=True)
+    return out[:limit]

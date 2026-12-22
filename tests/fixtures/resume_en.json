@@ -1,0 +1,19 @@
+{
+  "lang": "en",
+  "basics": {"name": "Jane Doe", "email": "jane@example.com", "phone": "+216 00 000 000", "location": "Tunis, Tunisia",
+             "links": [{"label": "github.com/jane", "url": "https://github.com/jane"}]},
+  "summary": "Backend engineer with 5 years building Python APIs for fintech products.",
+  "work": [
+    {"company": "Acme Pay", "position": "Backend Engineer", "location": "Tunis", "startDate": "2021-03", "endDate": "",
+     "highlights": ["Built payment APIs in Python and Django serving 2M requests a day",
+                    "Cut p95 latency by 40% with Redis caching and query fixes",
+                    "Led the move from VMs to Docker on AWS"]},
+    {"company": "WebCo", "position": "Software Engineer", "location": "Tunis", "startDate": "2019-01", "endDate": "2021-02",
+     "highlights": ["Shipped React and Node.js features for 30 client sites", "Wrote CI pipelines with GitHub Actions"]}
+  ],
+  "education": [{"institution": "INSAT", "area": "Software Engineering", "studyType": "Engineering degree",
+                 "location": "Tunis", "startDate": "2014", "endDate": "2019"}],
+  "skills": [{"name": "Languages", "keywords": ["Python", "TypeScript", "SQL"]},
+             {"name": "Tools", "keywords": ["Django", "PostgreSQL", "Redis", "Docker", "AWS"]}],
+  "projects": []
+}

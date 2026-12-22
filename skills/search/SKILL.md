@@ -1,0 +1,17 @@
+---
+name: search
+description: Searches job boards (Indeed, HelloWork, Arbeitnow; LinkedIn/Glassdoor only if the user turned them on) for the user's job hunt profile, scores each job for fit, and puts the results on their Job Hunt page. Use when the user types /job-hunt:search or asks for new or more job offers.
+---
+
+# Job hunt · search
+
+Paths: `SCRIPTS` = base + `/../../scripts`; `REF` = base + `/../../references`. Read `REF/artifact-tools.md`. Config and profile: `~/.job-hunt/config.json`, `~/.job-hunt/profile.json`; if either is missing, run the setup skill first.
+
+1. **Search.** Tell the user it takes 3–10 minutes. Run `<uv> run SCRIPTS/search.py ~/.job-hunt/profile.json --out ~/.job-hunt/work/jobs.json` (keeps the best 60; add `--limit N` for more; in the background if your tools allow, then wait for it).
+   Done when `jobs.json` exists.
+2. **Existing jobs.** List the page's `jobs` collection and save `[{"id": ..., "version": ...}]` (`id` = the part after `jobs/`; page through `nextCursor` until done, the default page is 100) for every document to `~/.job-hunt/work/existing.json` (`[]` if none).
+   Done when the file holds one entry per job document on the page.
+3. **Batches.** Run `<uv> run SCRIPTS/db_ops.py ~/.job-hunt/work/jobs.json ~/.job-hunt/work/existing.json ~/.job-hunt/work/batches`. It writes `batch-01.json`, `batch-02.json`, … (20 ops each) and prints the list. Read one file at a time and send its ops as one write call, 2 s apart. Jobs already on the page only get their score and reasons refreshed. On a version conflict: re-read those documents, rerun step 2–3 for the rest, resend.
+   Done when every batch was accepted.
+4. **State.** Write `meta/state` with `lastSearch` (now, ISO), `sources`, `found`, `kept` (use `ifVersion` if it exists).
+5. **Report** in under 10 lines: jobs kept per place; the top 5 (title, company, place, why); any site that failed, in plain words ("LinkedIn blocked the search, the others worked"); the page link. Never paste the whole list in the chat: the page shows it.

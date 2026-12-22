@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job Hunt</title>
+<style>
+:root{--bg:#f6f6f3;--card:#fff;--ink:#1c1c1a;--mute:#6a6a64;--line:#e3e2dc;--accent:#2f5bd3;--good:#1f7a4d;--warn:#9a5a00;--bad:#b3261e;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#151514;--card:#1e1e1c;--ink:#ecebe6;--mute:#9b9b94;--line:#33332f;--accent:#89a3ff;--good:#62c592;--warn:#e2a64f;--bad:#f07c73}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+header h1{font-size:17px;margin:0}
+#meta{color:var(--mute);font-size:13px;flex:1;min-width:120px}
+button,select,input{font:inherit;color:inherit}
+.chip,.btn,nav button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 11px;cursor:pointer;text-decoration:none;color:var(--ink);display:inline-block}
+nav button[aria-current=true],.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.6;cursor:default}
+main{padding:16px 20px;max-width:1240px;margin:0 auto}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+select,input[type=search]{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+label{font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.split{display:grid;grid-template-columns:minmax(280px,400px) 1fr;gap:16px;align-items:start}
+.list{display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 160px);overflow:auto;padding-right:2px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;width:100%}
+.row[aria-selected=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.row .t{font-weight:600}.row .s{color:var(--mute);font-size:13px}
+.score{float:right;font-weight:700;font-variant-numeric:tabular-nums;margin-left:8px}
+.detail{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:12px}
+.detail h2{margin:0 0 4px;font-size:20px;line-height:1.3}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tag{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.tag.good{color:var(--good)}.tag.bad{color:var(--bad)}.tag.warn{color:var(--warn)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+section.box{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+section.box h3{font-size:15px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.out{white-space:pre-wrap}
+.muted{color:var(--mute)}.small{font-size:13px}.bad{color:var(--bad)}
+.empty{text-align:center;padding:64px 20px}
+code.copy{background:var(--card);border:1px solid var(--line);padding:5px 10px;border-radius:8px;user-select:all}
+.desc{max-height:260px;overflow:auto;white-space:pre-wrap;font-size:14px;color:var(--mute);margin-top:8px}
+.back{display:none}
+.detail.past{opacity:.6}
+@media (max-width:820px){.split{grid-template-columns:1fr}.split.open .list{display:none}.split:not(.open) .detail{display:none}.back{display:inline-block;margin-bottom:8px}}
+@media (prefers-reduced-motion:no-preference){.row{transition:border-color .15s}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Job Hunt</h1>
+  <span id="meta"></span>
+  <nav id="tabs"><button data-tab="jobs"></button> <button data-tab="interviews"></button> <button data-tab="profile"></button></nav>
+  <button class="chip" id="lang" aria-label="Language"></button>
+</header>
+<main id="main"></main>
+<script>
+(async () => {
+const T = {
+  en: {
+    title: "Job Hunt", loading: "Loading…", jobs: "Jobs", interviews: "Interviews", profile: "Profile",
+    noDb: "Open this page in Claude, signed in, to see your jobs.",
+    offline: "Can't reach your data yet. Check your connection; this page keeps trying.",
+    emptyTitle: "Let's start", emptyBody: "In Claude, run this command to upload your resume and choose where you want to work:",
+    noJobsTitle: "No jobs yet", noJobs: "In Claude, run:",
+    search: "Search title or company", allPlaces: "All places", active: "Active", allStatus: "All statuses",
+    anyYears: "Any experience", upTo: "Asks up to {n} yrs", remoteOnly: "Remote only",
+    hideLang: "Hide jobs needing a language I don't speak", found: "{n} jobs",
+    lastSearch: "Searched {d}", lastInbox: "Inbox checked {d}",
+    pick: "Pick a job on the left.", back: "← Jobs", description: "Job description",
+    apply: "Open application", posted: "posted {d}",
+    applyTip: "Tip: in Claude, ask “help me fill the application for {c}”. Claude fills it in; you check it and press Submit.",
+    status: { new: "New", saved: "Saved", applied: "Applied", interview: "Interview", offer: "Offer", rejected: "Rejected", hidden: "Hidden" },
+    gaps: "What's missing from your resume", company: "Company brief", email: "Application email",
+    ask: "Ask Claude", again: "Ask again", thinking: "Thinking…", copy: "Copy", copied: "Copied",
+    notGranted: "Asking Claude from this page is off. Paste this in the Claude chat instead:",
+    noWeb: "Written from Claude's memory, without a web search. Check the facts.",
+    sources: "Sources", limit: "Claude is busy right now. Try again in a minute.", failed: "That didn't work. Try again.",
+    resume: "Tailored resume", resumeNone: "Not built yet. In Claude, run:", resumeOpen: "Open PDF",
+    ats: "ATS score {n}/100", gapsKept: "Asked by the job but not in your resume",
+    noInterviews: "No interviews yet. In Claude, run /job-hunt:inbox to check your email.",
+    prep: "Prep notes", joinLink: "Join link", calendar: "Calendar", past: "Past",
+    srcProblems: "Some sources had problems", srcOne: "{s}: {e}",
+    profileYears: "{n} years of experience", targets: "Looking in", roles: "Roles", languages: "Languages",
+    baseResume: "Base resume", changeProfile: "To change any of this, run /job-hunt:setup again in Claude.",
+    langNames: { en: "English", fr: "French", es: "Spanish", de: "German", nl: "Dutch", it: "Italian", pt: "Portuguese" },
+    reasons: {
+      senior_title: "Senior/mid title", years_fit: "Asks {n}+ yrs: fits you", years_high: "Asks {n}+ yrs: more than you have",
+      years_low: "Asks {n}+ yrs", visa: "Mentions visa or relocation", visa_tag: "Visa tag (not confirmed in text)",
+      no_visa: "No sponsorship / needs a work permit", lang_required: "{l} required", lang_ok: "{l} required (you speak it)",
+      salary: "Salary shown"
+    }
+  },
+  fr: {
+    title: "Recherche d'emploi", loading: "Chargement…", jobs: "Offres", interviews: "Entretiens", profile: "Profil",
+    noDb: "Ouvrez cette page dans Claude, connecté, pour voir vos offres.",
+    offline: "Vos données ne sont pas encore accessibles. Vérifiez la connexion ; la page réessaie.",
+    emptyTitle: "On commence", emptyBody: "Dans Claude, lancez cette commande pour envoyer votre CV et choisir où vous voulez travailler :",
+    noJobsTitle: "Pas encore d'offres", noJobs: "Dans Claude, lancez :",
+    search: "Chercher un poste ou une entreprise", allPlaces: "Tous les lieux", active: "Actives", allStatus: "Tous les statuts",
+    anyYears: "Toute expérience", upTo: "Demande jusqu'à {n} ans", remoteOnly: "Télétravail seulement",
+    hideLang: "Masquer les offres qui exigent une langue que je ne parle pas", found: "{n} offres",
+    lastSearch: "Recherche {d}", lastInbox: "Boîte mail vérifiée {d}",
+    pick: "Choisissez une offre à gauche.", back: "← Offres", description: "Description du poste",
+    apply: "Ouvrir la candidature", posted: "publiée le {d}",
+    applyTip: "Astuce : dans Claude, demandez « aide-moi à remplir la candidature pour {c} ». Claude remplit ; vous vérifiez et cliquez sur Envoyer.",
+    status: { new: "Nouvelle", saved: "Gardée", applied: "Postulé", interview: "Entretien", offer: "Offre", rejected: "Refusée", hidden: "Masquée" },
+    gaps: "Ce qui manque à votre CV", company: "Fiche entreprise", email: "E-mail de candidature",
+    ask: "Demander à Claude", again: "Redemander", thinking: "Réflexion…", copy: "Copier", copied: "Copié",
+    notGranted: "Demander à Claude depuis cette page est désactivé. Collez plutôt ceci dans le chat Claude :",
+    noWeb: "Écrit de mémoire par Claude, sans recherche web. Vérifiez les faits.",
+    sources: "Sources", limit: "Claude est occupé. Réessayez dans une minute.", failed: "Ça n'a pas marché. Réessayez.",
+    resume: "CV adapté", resumeNone: "Pas encore créé. Dans Claude, lancez :", resumeOpen: "Ouvrir le PDF",
+    ats: "Score ATS {n}/100", gapsKept: "Demandé par l'offre mais absent de votre CV",
+    noInterviews: "Pas encore d'entretien. Dans Claude, lancez /job-hunt:inbox pour vérifier vos e-mails.",
+    prep: "Notes de préparation", joinLink: "Lien de connexion", calendar: "Agenda", past: "Passé",
+    srcProblems: "Certaines sources ont eu un problème", srcOne: "{s} : {e}",
+    profileYears: "{n} ans d'expérience", targets: "Recherche à", roles: "Postes", languages: "Langues",
+    baseResume: "CV de base", changeProfile: "Pour modifier, relancez /job-hunt:setup dans Claude.",
+    langNames: { en: "Anglais", fr: "Français", es: "Espagnol", de: "Allemand", nl: "Néerlandais", it: "Italien", pt: "Portugais" },
+    reasons: {
+      senior_title: "Poste senior/confirmé", years_fit: "Demande {n}+ ans : ça colle", years_high: "Demande {n}+ ans : plus que vous",
+      years_low: "Demande {n}+ ans", visa: "Parle de visa ou relocalisation", visa_tag: "Tag visa (non confirmé)",
+      no_visa: "Pas de sponsor / permis de travail exigé", lang_required: "{l} exigé", lang_ok: "{l} exigé (vous le parlez)",
+      salary: "Salaire affiché"
+    }
+  }
+};
+const GOOD = new Set(["senior_title", "years_fit", "visa", "lang_ok", "salary"]);
+const BAD = new Set(["no_visa", "years_high", "lang_required"]);
+const $ = s => document.querySelector(s);
+
+let lang = "en", tab = "jobs", noDb = false, offline = false;
+let db = null, sample = null;
+let profile, jobs = null, meta = null, interviews = [];
+let selected = null, notes = {}, unsubNotes = null, descOpen = false;
+const filters = { place: "", status: "active", maxYears: "", remote: false, hideLang: true, q: "" };
+const pending = {}, errors = {};
+let listEl = null, detailEl = null, splitEl = null, countEl = null;
+
+function pick(obj, key) { return key.split(".").reduce((o, p) => (o == null ? o : o[p]), obj); }
+function t(key, vars) {
+  let s = pick(T[lang], key) ?? pick(T.en, key) ?? key;
+  for (const [k, v] of Object.entries(vars || {})) s = s.split("{" + k + "}").join(String(v ?? ""));
+  return s;
+}
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(2)) if (c != null && c !== false) n.append(c.nodeType ? c : String(c));
+  return n;
+}
+const safeUrl = u => (typeof u === "string" && (u.startsWith("https://") || u.startsWith("/_blob/"))) ? u : null;
+const extLink = (href, cls, text) => el("a", { class: cls, href, target: "_blank", rel: "noopener noreferrer" }, text);
+function fmtDate(s, time) {
+  if (!s) return "";
+  const d = new Date(s);
+  if (isNaN(d)) return String(s);
+  return d.toLocaleString(lang, time ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" });
+}
+function copyBox(text) {
+  const b = el("button", { class: "chip", onclick: async () => {
+    try { await navigator.clipboard.writeText(text); b.textContent = t("copied"); } catch { /* code text is selectable */ }
+  } }, t("copy"));
+  return el("p", {}, el("code", { class: "copy" }, text), " ", b);
+}
+function emptyState(title, body, cmd) {
+  return el("div", { class: "empty" }, el("h2", {}, title), el("p", { class: "muted" }, body), copyBox(cmd));
+}
+
+function renderChrome() {
+  document.documentElement.lang = lang;
+  document.title = t("title");
+  $("#title").textContent = t("title");
+  for (const b of document.querySelectorAll("#tabs button")) {
+    b.textContent = t(b.dataset.tab);
+    b.setAttribute("aria-current", String(b.dataset.tab === tab));
+  }
+  $("#lang").textContent = lang === "en" ? "FR" : "EN";
+  const bits = [];
+  if (meta?.lastSearch) bits.push(t("lastSearch", { d: fmtDate(meta.lastSearch, true) }));
+  if (meta?.lastInbox) bits.push(t("lastInbox", { d: fmtDate(meta.lastInbox, true) }));
+  $("#meta").textContent = bits.join(" · ");
+}
+
+function render() {
+  const main = $("#main");
+  main.replaceChildren();
+  listEl = detailEl = splitEl = countEl = null;
+  if (noDb) return main.append(el("div", { class: "empty" }, el("p", {}, t("noDb"))));
+  if (profile === undefined) return main.append(el("p", { class: "muted" }, offline ? t("offline") : t("loading")));
+  if (profile === null) return main.append(emptyState(t("emptyTitle"), t("emptyBody"), "/job-hunt:setup"));
+  if (tab === "jobs") renderJobsTab(main);
+  else if (tab === "interviews") renderInterviews(main);
+  else renderProfile(main);
+}
+
+const SITE = { indeed: "Indeed", hellowork: "HelloWork", linkedin: "LinkedIn", glassdoor: "Glassdoor", arbeitnow: "Arbeitnow" };
+function sourceProblems() {
+  return Object.entries(meta?.sources || {}).filter(([, v]) => typeof v !== "number").map(([k, v]) => {
+    const [site, place] = k.split(":");
+    const name = (SITE[site] || site) + (place ? ` (${place})` : "");
+    return t("srcOne", { s: name, e: String(v).replace(/^\w+(Error|Exception):\s*/, "") });
+  });
+}
+
+function renderJobsTab(main) {
+  if (!jobs) return main.append(el("p", { class: "muted" }, t("loading")));
+  if (!jobs.length) return main.append(emptyState(t("noJobsTitle"), t("noJobs"), "/job-hunt:search"));
+  const places = [...new Set(jobs.map(j => j.place).filter(Boolean))].sort();
+  const sel = (key, opts) => el("select", { onchange: e => { filters[key] = e.target.value; update(); } },
+    opts.map(([v, l]) => el("option", { value: v, selected: filters[key] === v }, l)));
+  const check = (key, label) => el("label", {}, el("input", { type: "checkbox", checked: filters[key],
+    onchange: e => { filters[key] = e.target.checked; update(); } }), label);
+  const bar = el("div", { class: "filters" },
+    el("input", { type: "search", placeholder: t("search"), "aria-label": t("search"), value: filters.q,
+      oninput: e => { filters.q = e.target.value; update(); } }),
+    sel("place", [["", t("allPlaces")], ...places.map(p => [p, p])]),
+    sel("status", [["active", t("active")], ["", t("allStatus")], ...Object.keys(T.en.status).map(s => [s, t("status." + s)])]),
+    sel("maxYears", [["", t("anyYears")], ...[2, 3, 4, 5, 6, 7, 8].map(n => [String(n), t("upTo", { n })])]),
+    check("remote", t("remoteOnly")), check("hideLang", t("hideLang")),
+    countEl = el("span", { class: "muted small" }));
+  listEl = el("div", { class: "list", role: "listbox", "aria-label": t("jobs") });
+  detailEl = el("div", { class: "detail" });
+  splitEl = el("div", { class: "split" + (selected ? " open" : "") }, listEl, detailEl);
+  const probs = sourceProblems();
+  main.append(...[probs.length ? el("p", { class: "small bad" }, t("srcProblems") + ": " + probs.join(" · ")) : null, bar, splitEl].filter(Boolean));
+  update();
+}
+
+function visibleJobs() {
+  const q = filters.q.trim().toLowerCase();
+  return jobs.filter(j =>
+    (!filters.place || j.place === filters.place) &&
+    (filters.status === "" ? true : filters.status === "active" ? !["hidden", "rejected"].includes(j.status) : j.status === filters.status) &&
+    (!filters.maxYears || j.yearsAsked == null || j.yearsAsked <= +filters.maxYears) &&
+    (!filters.remote || j.remote) &&
+    (!filters.hideLang || !j.langRequired) &&
+    (!q || `${j.title} ${j.company}`.toLowerCase().includes(q)));
+}
+
+function update() {
+  if (!listEl) return;
+  const vis = visibleJobs();
+  countEl.textContent = t("found", { n: vis.length });
+  listEl.replaceChildren(...vis.map(j => el("button", { class: "row", role: "option",
+      "aria-selected": String(selected === j.id), onclick: () => select(j.id) },
+    el("span", { class: "score" }, j.score),
+    el("div", { class: "t" }, j.title),
+    el("div", { class: "s" }, [j.company, j.location || j.place, j.posted].filter(Boolean).join(" · ")),
+    j.status && j.status !== "new" ? el("span", { class: "tag" }, t("status." + j.status)) : null)));
+  renderDetail();
+}
+
+function select(id) {
+  if (selected !== id) {
+    selected = id; notes = {}; descOpen = false;
+    if (unsubNotes) unsubNotes();
+    unsubNotes = db.collection("notes").where("job", "==", id).onSnapshot(s => {
+      notes = Object.fromEntries(s.docs.map(d => [d.data().kind, d.data()]));
+      renderDetail();
+    }, () => {});
+  }
+  splitEl?.classList.add("open");
+  update();
+}
+
+async function setStatus(j, s) {
+  const next = j.status === s ? "new" : s;
+  if (pending["status" + j.id]) return;
+  pending["status" + j.id] = true;
+  try { await db.doc("jobs/" + j.id).update({ status: next, updated: new Date().toISOString().slice(0, 10) }); }
+  catch { errors["status" + j.id] = t("failed"); }
+  finally { pending["status" + j.id] = false; renderDetail(); }
+}
+
+function reasonTag(r) {
+  const l = r.lang ? t("langNames." + r.lang) : "";
+  const cls = GOOD.has(r.code) ? "good" : BAD.has(r.code) ? "bad" : "warn";
+  return el("span", { class: "tag " + cls }, t("reasons." + r.code, { n: r.n, l }));
+}
+
+function renderDetail() {
+  if (!detailEl) return;
+  const j = jobs && jobs.find(x => x.id === selected);
+  if (!j) { detailEl.replaceChildren(el("p", { class: "muted" }, t("pick"))); return; }
+  const url = safeUrl(j.url);
+  detailEl.replaceChildren(...[
+    el("button", { class: "chip back", onclick: () => splitEl.classList.remove("open") }, t("back")),
+    el("h2", {}, j.title),
+    el("div", { class: "muted" }, [j.company, j.location || j.place, j.salary, j.posted && t("posted", { d: j.posted }), j.source].filter(Boolean).join(" · ")),
+    el("div", { class: "tags" }, (j.reasons || []).map(reasonTag)),
+    el("div", { class: "actions" },
+      url ? extLink(url, "btn primary", t("apply")) : null,
+      ["saved", "applied", "hidden"].map(s => el("button", { class: "chip", "aria-pressed": String(j.status === s),
+        onclick: () => setStatus(j, s) }, t("status." + s)))),
+    errors["status" + j.id] ? el("p", { class: "small bad" }, errors["status" + j.id]) : null,
+    url ? el("p", { class: "muted small" }, t("applyTip", { c: j.company })) : null,
+    el("details", { open: descOpen, ontoggle: e => { descOpen = e.target.open; } },
+      el("summary", {}, t("description")), el("div", { class: "desc" }, j.description || "")),
+    askBox(j, "gaps"), askBox(j, "company"), askBox(j, "email"), resumeBox(j)].filter(Boolean));
+}
+
+function chatPrompt(j, kind) {
+  const what = { gaps: "what my resume is missing", company: "a company brief", email: "an application email" }[kind];
+  return `Job hunt: write ${what} for the job "${j.title}" at ${j.company} (job id ${j.id}).`;
+}
+
+function askBox(j, kind) {
+  const key = j.id + kind, note = notes[kind], busy = pending[key];
+  const btn = sample ? el("button", { class: "chip", disabled: !!busy, onclick: () => ask(j, kind) },
+    busy ? t("thinking") : note ? t("again") : t("ask")) : null;
+  const body = [];
+  if (typeof busy === "string") body.push(el("div", { class: "out" }, busy));
+  else if (note) {
+    body.push(el("div", { class: "out" }, note.text));
+    if (kind === "email") body.push(copyBox(note.text));
+    if (note.sources?.length) body.push(el("p", { class: "small" }, t("sources") + ": ",
+      note.sources.map((s, i) => { const u = safeUrl(s.url); return [i ? " · " : "", u ? extLink(u, "", s.title || u) : (s.title || "")]; })));
+    if (kind === "company" && note.web === false) body.push(el("p", { class: "small muted" }, t("noWeb")));
+  } else if (!sample) body.push(el("p", { class: "muted small" }, t("notGranted")), copyBox(chatPrompt(j, kind)));
+  if (errors[key]) body.push(el("p", { class: "small bad" }, errors[key]));
+  return el("section", { class: "box" }, el("h3", {}, t(kind), btn), body);
+}
+
+function prompt(j, kind, web) {
+  const L = lang === "fr" ? "French" : "English";
+  const job = `Job: ${j.title} at ${j.company} (${j.location || j.place}).\n\nJob description:\n${j.description || "(none)"}`;
+  if (kind === "gaps") return `You help a job seeker compare their resume with one job.\n\nBase resume:\n${profile.resumeText || ""}\n\n${job}\n\nWrite in ${L}, plain text, no tables, with these headings:\nMATCHES: up to 5 things the job asks for that the resume shows.\nMISSING: what the job asks for that the resume does not show, most important first. For each, say whether it looks like a real gap or something the person may have but did not write.\nCHANGES: up to 6 concrete edits to the resume for this job (which section, what to write). Use only facts already in the resume; never invent experience. Where the person may have a skill, ask them instead of adding it.\nUnder 250 words.`;
+  if (kind === "company") return `Brief a candidate who is applying to ${j.company} for the role "${j.title}" in ${j.location || j.place}.${web ? " Search the web for current facts and cite them." : " Answer from what you know and say clearly when you are unsure."}\nWrite in ${L}, plain text, with these headings: MISSION, VALUES, PRODUCT AND CUSTOMERS, RECENT NEWS, WHAT TO KNOW FOR THE INTERVIEW (5 short points: technical topics from the job and how the company works), QUESTIONS TO ASK (3).\nIf you cannot find something, say so; do not guess. Under 300 words.\n\nPublic job posting, for context:\n${(j.description || "").slice(0, 800)}`;
+  return `Write a short application email from the candidate for this job.\n\nCandidate resume:\n${profile.resumeText || ""}\n\n${job}\n\nRules: write in the job posting's language (French if the posting is in French, Spanish if in Spanish, otherwise ${L}); first line "Subject: ..."; under 160 words; give 2 specific reasons they fit, taken only from the resume; say the resume is attached; close politely with the candidate's name. Plain text.`;
+}
+
+async function ask(j, kind) {
+  const key = j.id + kind;
+  if (pending[key]) return;
+  pending[key] = true; errors[key] = null; renderDetail();
+  try {
+    const lim = await sample.limits().catch(() => ({}));
+    const web = kind === "company" && !!lim.webSearch;
+    const opts = { onText: ({ text }) => { pending[key] = text || true; if (selected === j.id) renderDetail(); } };
+    if (web) opts.webSearch = true;
+    const res = await sample(prompt(j, kind, web), opts);
+    await db.doc(`notes/${j.id}__${kind}`).set({ job: j.id, kind, text: res.text || "",
+      sources: (res.sources || []).slice(0, 8).map(s => ({ url: s.url, title: s.title || "" })),
+      web, lang, updated: new Date().toISOString() });
+  } catch (e) {
+    errors[key] = e?.code === "rate_limited" ? t("limit") : e?.code === "not_granted" ? t("notGranted") : t("failed");
+    if (e?.code === "not_granted") sample = null;
+  } finally {
+    pending[key] = false;
+    if (selected === j.id) renderDetail();
+  }
+}
+
+function resumeBox(j) {
+  const n = notes.resume, u = n && safeUrl(n.pdfUrl);
+  return el("section", { class: "box" }, el("h3", {}, t("resume")),
+    u ? el("p", {}, extLink(u, "btn", t("resumeOpen")), " ", n.ats != null ? el("span", { class: "muted" }, t("ats", { n: n.ats })) : null) : null,
+    n?.gaps?.length ? el("p", { class: "small muted" }, t("gapsKept") + ": " + n.gaps.join(", ")) : null,
+    u ? null : [el("p", { class: "muted small" }, t("resumeNone")), copyBox("/job-hunt:resume " + j.id)]);
+}
+
+function renderInterviews(main) {
+  if (!interviews.length) return main.append(el("p", { class: "muted" }, t("noInterviews")));
+  const now = Date.now(), ts = iv => { const x = Date.parse(iv.when); return isNaN(x) ? Infinity : x; };
+  const upcoming = interviews.filter(iv => ts(iv) >= now).sort((a, b) => ts(a) - ts(b));
+  const past = interviews.filter(iv => ts(iv) < now).sort((a, b) => ts(b) - ts(a));
+  const card = (iv, isPast) => {
+    const link = safeUrl(iv.link), cal = safeUrl(iv.calendarUrl);
+    return el("article", { class: "detail" + (isPast ? " past" : "") },
+      el("h2", {}, [iv.company, iv.title].filter(Boolean).join(" — ")),
+      el("div", { class: "muted" }, [isPast ? t("past") : null, fmtDate(iv.when, true), iv.type].filter(Boolean).join(" · ")),
+      el("div", { class: "actions" }, link ? extLink(link, "chip", t("joinLink")) : null, cal ? extLink(cal, "chip", t("calendar")) : null),
+      iv.prep ? el("section", { class: "box" }, el("h3", {}, t("prep")), el("div", { class: "out" }, iv.prep)) : null);
+  };
+  main.append(...upcoming.map(iv => card(iv, false)), ...past.map(iv => card(iv, true)));
+}
+
+function renderProfile(main) {
+  const p = profile;
+  main.append(el("article", { class: "detail" },
+    el("h2", {}, p.name || ""),
+    el("p", {}, t("profileYears", { n: p.years ?? "?" })),
+    el("p", {}, t("targets") + ": " + (p.targets || []).map(x => x.label).join(", ")),
+    el("p", {}, t("roles") + ": " + (p.roles || []).join(", ")),
+    el("p", {}, t("languages") + ": " + (p.languages || []).map(l => t("langNames." + l)).join(", ")),
+    el("details", {}, el("summary", {}, t("baseResume")), el("div", { class: "desc" }, p.resumeText || "")),
+    el("p", { class: "muted small" }, t("changeProfile"))));
+}
+
+for (const b of document.querySelectorAll("#tabs button")) b.addEventListener("click", () => { tab = b.dataset.tab; renderChrome(); render(); });
+$("#lang").addEventListener("click", () => {
+  lang = lang === "en" ? "fr" : "en";
+  renderChrome(); render();
+  if (db && profile) db.doc("profile/me").update({ uiLang: lang }).catch(() => {});
+});
+
+renderChrome(); render();
+if (!window.claude?.use) { noDb = true; render(); return; }
+const timer = setTimeout(() => { if (profile === undefined) { offline = true; render(); } }, 10000);
+db = await claude.use("db");
+if (!db) { clearTimeout(timer); noDb = true; render(); return; }
+db.doc("profile/me").onSnapshot(s => {
+  if (!s.exists && s.metadata.fromCache) return;
+  clearTimeout(timer); offline = false;
+  const first = profile === undefined;
+  profile = s.exists ? s.data() : null;
+  if (first && profile?.uiLang && T[profile.uiLang]) lang = profile.uiLang;
+  renderChrome(); render();
+}, () => { clearTimeout(timer); offline = true; if (profile === undefined) render(); });
+db.collection("jobs").orderBy("score", "desc").limit(1000).onSnapshot(s => {
+  jobs = s.docs.map(d => ({ ...d.data(), id: d.id }));
+  if (tab === "jobs" && listEl && listEl.isConnected) update(); else if (tab === "jobs") render();
+}, () => {});
+db.doc("meta/state").onSnapshot(s => { meta = s.exists ? s.data() : null; renderChrome(); if (tab === "jobs" && jobs) render(); }, () => {});
+db.collection("interviews").onSnapshot(s => {
+  interviews = s.docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) => String(a.when).localeCompare(String(b.when)));
+  if (tab === "interviews") render();
+}, () => {});
+claude.use("sample").then(s => { sample = s; if (selected) renderDetail(); });
+})();
+</script>
+</body>
+</html>

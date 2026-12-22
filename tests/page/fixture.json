@@ -1,0 +1,22 @@
+{
+  "profile/me": {"name": "Jane Doe", "years": 5, "languages": ["en"], "uiLang": "en",
+    "targets": [{"label": "Barcelona", "country": "spain", "location": "Barcelona, Spain", "match": ["barcelona"]},
+                {"label": "France", "country": "france", "location": "France", "match": []}],
+    "roles": ["senior backend engineer"], "resumeText": "Jane Doe\nBackend Engineer, Acme Pay, 2021–now: Python, Django, PostgreSQL."},
+  "meta/state": {"lastSearch": "2026-12-16T09:30:00Z", "sources": {"indeed:Barcelona": 40}},
+  "jobs/aaa111aaa111": {"id": "aaa111aaa111", "title": "Senior Backend Engineer", "company": "BVNK", "place": "Barcelona",
+    "location": "Barcelona, Spain", "remote": false, "posted": "2026-12-10", "url": "https://example.com/jobs/1", "source": "indeed",
+    "salary": "", "description": "Python, Django, Kubernetes. 5+ years. Relocation support.", "yearsAsked": 5, "visa": "yes",
+    "langRequired": null, "score": 9, "reasons": [{"code": "senior_title"}, {"code": "years_fit", "n": 5}, {"code": "visa"}], "status": "new"},
+  "jobs/bbb222bbb222": {"id": "bbb222bbb222", "title": "Backend Engineer", "company": "Ricardo", "place": "France",
+    "location": "Paris", "remote": true, "posted": "2026-12-08", "url": "https://example.com/jobs/2", "source": "hellowork",
+    "salary": "50k–60k EUR/yearly", "description": "Must be based in France. Français courant requis.", "yearsAsked": null, "visa": "no",
+    "langRequired": "fr", "score": -5, "reasons": [{"code": "no_visa"}, {"code": "lang_required", "lang": "fr"}, {"code": "salary"}], "status": "new"},
+  "jobs/ccc333ccc333": {"id": "ccc333ccc333", "title": "Software Engineer II", "company": "Mistral AI", "place": "France",
+    "location": "Paris", "remote": false, "posted": "2026-12-12", "url": "javascript:alert(1)", "source": "arbeitnow",
+    "salary": "", "description": "<img src=x onerror=alert(1)> 10 years", "yearsAsked": 10, "visa": null,
+    "langRequired": null, "score": 0, "reasons": [{"code": "senior_title"}, {"code": "years_high", "n": 10}], "status": "applied"},
+  "notes/aaa111aaa111__resume": {"job": "aaa111aaa111", "kind": "resume", "pdfUrl": "/_blob/test", "ats": 78, "gaps": ["Kubernetes"]},
+  "interviews/iv1": {"jobId": "ccc333ccc333", "company": "Mistral AI", "title": "Software Engineer II", "when": "2026-12-20T10:00:00+01:00",
+    "type": "Video call", "link": "https://meet.example.com/x", "prep": "MISSION: …\nTOPICS: Python, distributed systems"}
+}

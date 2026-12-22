@@ -1,0 +1,42 @@
+# Job Hunt
+
+A Claude plugin for software job seekers. You talk to Claude, and everything shows on one page in your own Claude account: jobs, tailored resumes, interview prep and replies.
+
+> Version 0.1, early. The scripts are tested; the full flow inside Claude is still being tried out.
+
+## Features
+
+- **Your places.** Name any cities or countries. Say where you can already work without a visa, and visa wording in those jobs is ignored.
+- **Job search.** Searches Indeed (62 countries), HelloWork (France) and Arbeitnow (mostly Germany). LinkedIn and Glassdoor are optional. No API key.
+- **Fit score with reasons.** Years asked against yours, seniority, visa sponsorship, required languages, salary shown.
+- **One page.** Filter by place, status, years and remote work. Mark jobs saved, applied, interview, offer or hidden. English and French.
+- **What's missing.** Compares a job with your resume, lists the gaps and suggests changes.
+- **Company brief.** Mission, values and interview topics, with sources from the web.
+- **Tailored resume.** A one-page LaTeX PDF per job, checked so applicant tracking systems can read it, with a match score. It never adds a fact that is not in your resume.
+- **Application help.** Drafts the email and helps fill the form. You check it and press Submit yourself.
+- **Replies and interviews.** Reads replies in Gmail, updates each job's status, and adds interviews with prep notes to Google Calendar after you say yes.
+
+## Install
+
+```bash
+claude plugin marketplace add ouerf-man/job-hunt
+claude plugin install job-hunt@job-hunt
+```
+
+Then start a new Claude session and type `/job-hunt:setup`.
+
+| Command | What it does |
+|---|---|
+| `/job-hunt:setup` | Reads your resume, asks where and what you are looking for, creates your page |
+| `/job-hunt:search` | Finds and scores jobs |
+| `/job-hunt:resume <job>` | Builds the tailored resume |
+| `/job-hunt:apply <job>` | Helps with the form or the email |
+| `/job-hunt:inbox` | Checks replies and interviews |
+
+## Your data
+
+Your profile and jobs are stored in your own Claude page and in `~/.job-hunt/`. Resumes are saved in `~/Documents/Job Hunt/`. There is no Job Hunt server. The Gmail and Google Calendar connectors are only needed for `/job-hunt:inbox` and email drafts.
+
+## Development
+
+`uv run pytest`. Third-party work and licences: [THIRD_PARTY.md](THIRD_PARTY.md).
