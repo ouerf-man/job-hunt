@@ -81,3 +81,19 @@ def test_sites_for_country_without_indeed():
     assert search.sites_for(t, {}) == []
     assert search.sites_for(t, {"extraSites": ["linkedin"]}) == ["linkedin"]
     assert search.sites_for({**t, "country": "canada"}, {}) == ["indeed"]
+
+
+def test_blocked_site_is_reported(monkeypatch):
+    import logging, sys, types
+    fake = types.ModuleType("jobspy")
+
+    def scrape_jobs(**kw):
+        logging.getLogger("jobspy.hellowork").error("response status code 403 (blocked)")
+
+    fake.scrape_jobs = scrape_jobs
+    monkeypatch.setitem(sys.modules, "jobspy", fake)
+    try:
+        search.fetch_jobspy("hellowork", "dev", TARGETS[1], 30, 5)
+        raise AssertionError("expected an error")
+    except RuntimeError as e:
+        assert "403" in str(e)

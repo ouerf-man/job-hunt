@@ -53,3 +53,10 @@ def test_cli_expands_tilde(tmp_path, monkeypatch):
     (tmp_path / "existing.json").write_text("[]")
     db_ops.main(["~/jobs.json", "~/existing.json", "~/out"])
     assert (tmp_path / "out" / "batch-01.json").exists()
+
+
+def test_doc_files_match_ops(tmp_path):
+    ops = [{"op": "merge", "path": "jobs/a", "ifVersion": 3, "data": {"score": 1}}]
+    index = json.loads(db_ops.write_doc_files(tmp_path, ops).read_text())
+    assert index[0]["path"] == "jobs/a" and index[0]["ifVersion"] == 3 and "data" not in index[0]
+    assert json.loads(open(index[0]["file_path"]).read()) == {"score": 1}

@@ -94,3 +94,9 @@ def test_must_be_based_in_any_country():
         job = {"title": "Backend Engineer", "description": f"You must be based in {place}."}
         assert score_job(job, P)["visa"] == "no"
     assert score_job({"title": "Backend Engineer", "description": "Must be based in using data."}, P)["visa"] is None
+
+
+def test_non_software_engineers_dropped():
+    for title in ("Senior Aircraft Engineer (EASA B1) - Heavy Maintenance", "Avionics Engineer", "Mechanical Engineer"):
+        assert not keep_title(title)
+    assert keep_title("Senior Security Engineer") and keep_title("Backend Engineer")

@@ -63,6 +63,22 @@ def write_batches(out_dir: Path, bs: list[list[dict]]) -> list[Path]:
     return files
 
 
+def write_doc_files(out_dir: Path, ops: list[dict]) -> Path:
+    """One JSON file per document + docs.json listing them, for tools that write from files."""
+    folder = out_dir / "docs"
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob("*.json"):
+        old.unlink()
+    index = []
+    for op in ops:
+        f = folder / f"{op['path'].split('/')[-1]}.json"
+        f.write_text(json.dumps(op["data"], ensure_ascii=False), encoding="utf-8")
+        index.append({**{k: v for k, v in op.items() if k != "data"}, "file_path": str(f.resolve())})
+    out = out_dir / "docs.json"
+    out.write_text(json.dumps(index, indent=1), encoding="utf-8")
+    return out
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("jobs")
@@ -76,9 +92,11 @@ def main(argv: list[str] | None = None) -> None:
     files = write_batches(Path(a.out_dir).expanduser(), batches(ops))
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
+    docs = write_doc_files(Path(a.out_dir).expanduser(), ops)
     print(f"{len(ops)} ops in {len(files)} batch files")
     for f in files:
         print(f)
+    print(f"or, for db_write_files (up to 50 files a call): {docs}")
 
 
 if __name__ == "__main__":

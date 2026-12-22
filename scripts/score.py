@@ -17,7 +17,9 @@ INDEED_COUNTRIES = (
 DROP_TITLE = re.compile(
     r"\b(intern|internship|stage|stagiaire|alternan\w*|apprenti\w*|working student|"
     r"junior|graduate|trainee|becari\w*|prácticas|practicas|principal|director|head of|vp|cto|"
-    r"manager|sales|recruit\w*|teacher|formateur|professeur|tutor)\b", re.I)
+    r"manager|sales|recruit\w*|teacher|formateur|professeur|tutor|"
+    r"aircraft|avionics|mechanical|civil|electrical|structural|chemical|hvac|manufacturing|maintenance|"
+    r"mécanique|électrique|mecánico|eléctrico|maschinenbau|elektro\w*)\b", re.I)
 ENG_TITLE = re.compile(
     r"(software|backend|back-end|back end|frontend|front-end|full[- ]?stack|developer|"
     r"développeu|desarrollador|entwickler|engineer|ingénieur|ingeniero|devops|sre|platform|mobile|"

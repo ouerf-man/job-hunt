@@ -80,7 +80,7 @@ const T = {
     ats: "ATS score {n}/100", gapsKept: "Asked by the job but not in your resume",
     noInterviews: "No interviews yet. In Claude, run /job-hunt:inbox to check your email.",
     prep: "Prep notes", joinLink: "Join link", calendar: "Calendar", past: "Past",
-    srcProblems: "Some sources had problems", srcOne: "{s}: {e}",
+    srcProblems: "Some sources had problems", srcOne: "{s}: {e}", srcBlocked: "blocked the search, try again later", srcNone: "not available in this country",
     profileYears: "{n} years of experience", targets: "Looking in", roles: "Roles", languages: "Languages",
     baseResume: "Base resume", changeProfile: "To change any of this, run /job-hunt:setup again in Claude.",
     langNames: { en: "English", fr: "French", es: "Spanish", de: "German", nl: "Dutch", it: "Italian", pt: "Portuguese" },
@@ -114,7 +114,7 @@ const T = {
     ats: "Score ATS {n}/100", gapsKept: "Demandé par l'offre mais absent de votre CV",
     noInterviews: "Pas encore d'entretien. Dans Claude, lancez /job-hunt:inbox pour vérifier vos e-mails.",
     prep: "Notes de préparation", joinLink: "Lien de connexion", calendar: "Agenda", past: "Passé",
-    srcProblems: "Certaines sources ont eu un problème", srcOne: "{s} : {e}",
+    srcProblems: "Certaines sources ont eu un problème", srcOne: "{s} : {e}", srcBlocked: "a bloqué la recherche, réessayez plus tard", srcNone: "pas disponible dans ce pays",
     profileYears: "{n} ans d'expérience", targets: "Recherche à", roles: "Postes", languages: "Langues",
     baseResume: "CV de base", changeProfile: "Pour modifier, relancez /job-hunt:setup dans Claude.",
     langNames: { en: "Anglais", fr: "Français", es: "Espagnol", de: "Allemand", nl: "Néerlandais", it: "Italien", pt: "Portugais" },
@@ -205,7 +205,9 @@ function sourceProblems() {
   return Object.entries(meta?.sources || {}).filter(([, v]) => typeof v !== "number").map(([k, v]) => {
     const [site, place] = k.split(":");
     const name = (SITE[site] || site) + (place ? ` (${place})` : "");
-    return t("srcOne", { s: name, e: String(v).replace(/^\w+(Error|Exception):\s*/, "") });
+    const raw = String(v).replace(/^\w+(Error|Exception):\s*/, "");
+    const e = /\b(403|429)\b|blocked|rate-limited/i.test(raw) ? t("srcBlocked") : raw.startsWith("not available") ? t("srcNone") : raw;
+    return t("srcOne", { s: name, e });
   });
 }
 

@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import logging
 import re
 import sys
 import time
@@ -135,17 +136,44 @@ def sites_for(target: dict, profile: dict) -> list[str]:
     return sites
 
 
+class _Errors(logging.Handler):
+    """JobSpy logs a blocked site and returns nothing; keep its message so we can report it."""
+
+    def __init__(self) -> None:
+        super().__init__(logging.ERROR)
+        self.messages: list[str] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.messages.append(record.getMessage())
+
+
 def fetch_jobspy(site: str, role: str, target: dict, days: int, per_search: int) -> list[dict]:
     from jobspy import scrape_jobs
 
+    errors = _Errors()
+    loggers = [logging.getLogger()] + [lg for name, lg in list(logging.Logger.manager.loggerDict.items())
+                                       if name.lower().startswith("jobspy") and isinstance(lg, logging.Logger)
+                                       and not lg.propagate]
+    for lg in loggers:
+        lg.addHandler(errors)
+    try:
+        df = _scrape(scrape_jobs, site, role, target, days, per_search)
+    finally:
+        for lg in loggers:
+            lg.removeHandler(errors)
+    if df is None or df.empty:
+        if errors.messages:
+            raise RuntimeError(errors.messages[-1])
+        return []
+    return json.loads(df.to_json(orient="records", date_format="iso", force_ascii=False))
+
+
+def _scrape(scrape_jobs, site: str, role: str, target: dict, days: int, per_search: int):
     country = target["country"].lower()
     # JobSpy rejects unknown countries even for LinkedIn, which only needs the location.
     extra = {"country_indeed": country} if country in INDEED_COUNTRIES else {}
-    df = scrape_jobs(site_name=[site], search_term=role, location=target["location"],
-                     results_wanted=per_search, hours_old=days * 24, verbose=0, **extra)
-    if df is None or df.empty:
-        return []
-    return json.loads(df.to_json(orient="records", date_format="iso", force_ascii=False))
+    return scrape_jobs(site_name=[site], search_term=role, location=target["location"],
+                       results_wanted=per_search, hours_old=days * 24, verbose=0, **extra)
 
 
 def main(argv: list[str] | None = None) -> None:
