@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Starts or redoes the job hunt. Reads the user's base resume, asks where they want to work, their experience and languages, creates their Job Hunt page (an artifact in their own Claude account) and saves the profile to it. Use when the user types /job-hunt:setup, sends a resume to start job hunting, or wants to change cities, roles, experience or languages.
+description: Starts or redoes the job hunt. Reads the user's base resume, asks where they want to work, their experience and languages, creates their Job Hunt page (an artifact in their own Claude account) and saves the profile to it. Use when the user types /job-hunt:setup, sends a resume to start job hunting, or wants to change cities, roles, experience or languages; also when the page sends "Set up my job hunt" or "I want to change my job hunt profile".
 ---
 
 # Job hunt · setup
@@ -14,7 +14,7 @@ Paths: `SCRIPTS` = this skill's base directory + `/../../scripts`; `PAGE` = base
 3. **Targets.** First ask, as an open question in the chat: "Where do you want to work? Any cities or countries, as many as you like." Never suggest or preselect a place, and never guess one from the resume. Then ask the rest in one go (AskUserQuestion if available): in which of those places they can already work without a visa (`canWork`); years of experience (suggest the number you count from the resume); 2–3 roles to search (suggest from the resume); languages they can work in; page language English or French. Build `profile` per `REF/data-model.md` (`country` = lowercase English country name such as `france` or `spain`, never a code like `ES` or a local name like `España`; `location` = "City, Country"; `extraSites: []`; `match: []` for a country, `["<city>"]` for a city). If a country is not in `INDEED_COUNTRIES` (`SCRIPTS/score.py`), tell the user Indeed does not cover it and offer LinkedIn (`extraSites: ["linkedin"]`), which works everywhere but sometimes blocks searches. Show a 5-line summary and get a yes. Save it to `~/.job-hunt/profile.json`.
    Done when the user confirmed the profile.
 4. **Page.** If `~/.job-hunt/config.json` has a `slug` and that artifact still exists, republish `PAGE` to it. Otherwise publish `PAGE` as a new artifact titled "Job Hunt" and declare the capabilities from `REF/data-model.md` exactly. Save `slug` and `url` to the config.
-   Done when the artifact's declaration shows `db`, `sample` and `assets`.
+   Done when the artifact's declaration shows `db`, `sample`, `assets` and `comments`.
 5. **Profile to page.** Write `profile/me` (= profile + `resumeText` + `resume` + `updated`). If it exists, read its version and use `ifVersion`.
    Done when reading `profile/me` back returns the profile.
-6. **Tell the user** in 3 lines: the page link; they can install it as a Mac or Windows app from the page's menu; next step `/job-hunt:search`.
+6. **Tell the user** in 3 lines: the page link; they can install it as a Mac or Windows app from the page's menu; next step: press "Find new jobs" on the page (this chat gets the request) or type `/job-hunt:search`.

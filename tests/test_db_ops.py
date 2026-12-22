@@ -60,3 +60,19 @@ def test_doc_files_match_ops(tmp_path):
     index = json.loads(db_ops.write_doc_files(tmp_path, ops).read_text())
     assert index[0]["path"] == "jobs/a" and index[0]["ifVersion"] == 3 and "data" not in index[0]
     assert json.loads(open(index[0]["file_path"]).read()) == {"score": 1}
+
+
+def test_reposted_job_keeps_applied_status():
+    existing = [{"id": "old", "version": 4, "company": "Proton", "title": "Backend Engineer", "place": "Paris",
+                 "url": "https://proton.me/1", "status": "applied"}]
+    jobs = [{"id": "new1", "company": "Proton AG", "title": "Backend Engineer (H/F)", "place": "Paris", "url": "https://i.co/9"},
+            {"id": "new2", "company": "Proton", "title": "Data Engineer", "place": "Paris", "url": "https://i.co/8"}]
+    a, b = db_ops.build_ops(jobs, existing, "2026-12-22")
+    assert a["path"] == "jobs/old" and a["op"] == "merge" and "status" not in a["data"]
+    assert b["path"] == "jobs/new2" and b["op"] == "set"
+
+
+def test_existing_from_saved_list(tmp_path):
+    f = tmp_path / "existing.txt"
+    f.write_text('{"notice": "x", "id": "a", "version": 2, "data": {"company": "C", "status": "saved"}}\n')
+    assert db_ops.load_existing(f) == [{"company": "C", "status": "saved", "id": "a", "version": 2}]

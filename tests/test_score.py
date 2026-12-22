@@ -1,4 +1,4 @@
-from score import job_id, keep_title, rank, score_job, years_asked
+from score import job_id, job_key, keep_title, rank, score_job, url_key, years_asked
 
 P = {"years": 5, "languages": ["en"]}
 
@@ -77,7 +77,7 @@ def test_rank_filters_dedupes_sorts_trims():
     ]
     out = rank(jobs, P)
     assert [j["company"] for j in out] == ["B", "A"]
-    assert len(out[1]["description"]) == 1500
+    assert len(out[1]["description"]) == 3000
     assert out[0]["id"] == job_id("B", "Senior Backend Engineer", "Paris")
     assert len(rank(jobs, P, limit=1)) == 1
 
@@ -85,7 +85,8 @@ def test_rank_filters_dedupes_sorts_trims():
 def test_visa_words_ignored_where_user_can_work():
     profile = {**P, "targets": [{"label": "Canada", "canWork": True}, {"label": "Japan"}]}
     job = {"title": "Backend Engineer", "description": "Must have the right to work."}
-    assert score_job({**job, "place": "Canada"}, profile)["visa"] is None
+    canada = score_job({**job, "place": "Canada"}, profile)
+    assert canada["visa"] is None and codes(canada) == ["can_work"] and canada["score"] == 3
     assert score_job({**job, "place": "Japan"}, profile)["visa"] == "no"
 
 
@@ -100,3 +101,30 @@ def test_non_software_engineers_dropped():
     for title in ("Senior Aircraft Engineer (EASA B1) - Heavy Maintenance", "Avionics Engineer", "Mechanical Engineer"):
         assert not keep_title(title)
     assert keep_title("Senior Security Engineer") and keep_title("Backend Engineer")
+
+
+def test_same_job_written_differently():
+    same = [(("Proton", "Product Engineer (Full-Stack)"), ("Proton AG", "Product Engineer (Full-Stack)")),
+            (("Vusion", "Senior Software Engineer"), ("Vusion", "Senior Software Engineer H/F")),
+            (("Bliq", "Sr. Backend Engineer (m/f/d)"), ("Bliq GmbH", "Senior Backend Engineer")),
+            (("Ubisoft", "Dev AI Platform (W/M/X)"), ("Ubisoft", "Dev - ai Platform W - M - X H/F"))]
+    for a, b in same:
+        assert job_key(*a, "Paris") == job_key(*b, "Paris"), (a, b)
+
+
+def test_different_jobs_stay_apart():
+    for a, b in (("Backend: Cards", "Backend: Fraud"), ("Product Engineer", "Senior Product Engineer"),
+                 ("Backend Engineer I", "Backend Engineer II"), ("C++ Engineer", "C# Engineer")):
+        assert job_key("BVNK", a, "Barcelona") != job_key("BVNK", b, "Barcelona")
+    assert job_key("BVNK", "Dev", "Paris") != job_key("BVNK", "Dev", "Berlin")
+
+
+def test_url_key_ignores_tracking_only():
+    assert url_key("https://www.x.co/jobs/1/?utm_source=a&source=Indeed") == url_key("https://x.co/jobs/1")
+    assert url_key("https://x.co/jobs?ashby_jid=1") != url_key("https://x.co/jobs?ashby_jid=2")
+    assert url_key("https://x.co/") is None
+
+
+def test_rank_keeps_one_copy_across_places_with_same_link():
+    job = {"title": "Backend Engineer", "company": "A", "url": "https://a.co/j/1?utm_source=x", "description": ""}
+    assert len(rank([{**job, "place": "Paris"}, {**job, "place": "France", "url": "https://a.co/j/1"}], P)) == 1

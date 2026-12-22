@@ -9,7 +9,9 @@ A Claude plugin for software job seekers. You talk to Claude, and everything sho
 - **Your places.** Name any cities or countries. Say where you can already work without a visa, and visa wording in those jobs is ignored.
 - **Job search.** Searches Indeed (62 countries), HelloWork (France) and Arbeitnow (mostly Germany). LinkedIn and Glassdoor are optional. No API key.
 - **Fit score with reasons.** Years asked against yours, seniority, visa sponsorship, required languages, salary shown.
-- **One page.** Filter by place, status, years and remote work. Mark jobs saved, applied, interview, offer or hidden. English and French.
+- **One page.** Review jobs one by one: save, applied, not interested, with undo and keyboard shortcuts. Works on a phone, in light and dark, in English and French.
+- **Never the same job twice.** A job that is reposted, renamed or found on another site keeps its place and status. The page also warns you when you already applied at that company.
+- **Buttons that talk to Claude.** Find new jobs, check your email or build a resume from the page. The button sends the request to your Claude chat.
 - **What's missing.** Compares a job with your resume, lists the gaps and suggests changes.
 - **Company brief.** Mission, values and interview topics, with sources from the web.
 - **Tailored resume.** A one-page LaTeX PDF per job, checked so applicant tracking systems can read it, with a match score. It never adds a fact that is not in your resume.

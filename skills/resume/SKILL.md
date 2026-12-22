@@ -1,6 +1,6 @@
 ---
 name: resume
-description: Writes a one-page ATS-friendly resume tailored to one job from the user's base resume (never adding anything untrue), builds it as a LaTeX PDF, checks it parses cleanly, scores the match, and links it on the Job Hunt page. Use when the user types /job-hunt:resume <job>, or asks for a tailored CV or resume for a job on their page.
+description: Writes a one-page ATS-friendly resume tailored to one job from the user's base resume (never adding anything untrue), builds it as a LaTeX PDF, checks it parses cleanly, scores the match, and links it on the Job Hunt page. Use when the user types /job-hunt:resume <job>, or asks for a tailored CV or resume for a job on their page; also when the page sends "Build my tailored resume".
 ---
 
 # Job hunt · tailored resume

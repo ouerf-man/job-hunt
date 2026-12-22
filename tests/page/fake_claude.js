@@ -39,5 +39,11 @@
     await new Promise(r => setTimeout(r, 300));
     return { text, truncated: false, sources: opts.webSearch ? [{ url: "https://example.com/about", title: "About us" }] : [] };
   }, { limits: async () => ({ webSearch: true }), json: async () => ({}) });
-  window.claude = { use: async name => { await new Promise(r => setTimeout(r, 50)); return name === "db" ? db : name === "sample" ? sample : null; } };
+  window.sentToClaude = [];
+  const comments = {
+    canSendToClaude: async () => window.noChat ? "no_session" : "available",
+    anchorFor: async () => ({ path: "x", x: 0, y: 0 }),
+    sendToClaude: async m => { window.sentToClaude.push(m.text); return { threadId: "t", commentId: "c" }; },
+  };
+  window.claude = { use: async name => { await new Promise(r => setTimeout(r, 50)); return name === "db" ? db : name === "sample" ? sample : name === "comments" ? comments : null; } };
 })();

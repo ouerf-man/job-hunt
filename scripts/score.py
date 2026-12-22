@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import hashlib
 import re
+import unicodedata
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 # Countries Indeed covers through JobSpy, spelled the way JobSpy expects them.
 INDEED_COUNTRIES = (
@@ -54,6 +56,40 @@ def job_id(company: str, title: str, place: str) -> str:
     return hashlib.sha1(key.encode("utf-8")).hexdigest()[:12]
 
 
+LEGAL = re.compile(r"\b(gmbh|ag|se|sasu?|sarl|sa|sl|slu|srl|spa|inc|ltd|llc|limited|corp|corporation|bv|co|kg|plc|"
+                   r"group|groupe|grupo)\b")
+GENDER = re.compile(r"\b[mfwhdxnb]{1,2}(\s*[/|-]\s*[mfwhdxnb]{1,2}){1,4}\b|\ball genders\b|\bthey/she/he\b")
+TRACKING = re.compile(r"^(utm_.*|source|src|ref|referrer|gh_src|lever-source|jobsite|s_o|s_id|from)$", re.I)
+
+
+def _fold(s: str) -> str:
+    s = unicodedata.normalize("NFKD", s or "")
+    return "".join(c for c in s if not unicodedata.combining(c)).lower()
+
+
+def job_key(company: str, title: str, place: str) -> str | None:
+    """Same key = same job, whatever the site wrote: "Proton AG" = "Proton", "Dev (H/F)" = "Dev"."""
+    comp = re.sub(r"[^a-z0-9]+", "", LEGAL.sub(" ", _fold(company).replace(".", "")))
+    text = GENDER.sub(" ", _fold(title))
+    text = re.sub(r"\bsr\b\.?", "senior", re.sub(r"\(?[·.]?\(?e\)|·e\b|\.se\b", "", text))
+    words = sorted(set(re.sub(r"[^a-z0-9+#]+", " ", text).split()))
+    return "|".join((comp, " ".join(words), _fold(place).strip())) if comp and words else None
+
+
+def url_key(url: str) -> str | None:
+    """The posting's address without tracking parameters."""
+    u = urlsplit(url or "")
+    if not u.netloc or len(u.path) < 2:
+        return None
+    query = urlencode(sorted((k, v) for k, v in parse_qsl(u.query) if not TRACKING.match(k)))
+    return f"{u.netloc.lower().removeprefix('www.')}{u.path.rstrip('/')}?{query}"
+
+
+def job_keys(job: dict) -> list[str]:
+    keys = (job_key(job.get("company", ""), job.get("title", ""), job.get("place", "")), url_key(job.get("url", "")))
+    return [k for k in keys if k]
+
+
 def keep_title(title: str) -> bool:
     title = title or ""
     return bool(ENG_TITLE.search(title)) and not DROP_TITLE.search(title)
@@ -89,7 +125,9 @@ def score_job(job: dict, profile: dict) -> dict:
 
     can_work = any(t.get("canWork") and t.get("label") == job.get("place")
                    for t in profile.get("targets") or [])
-    if can_work:  # already allowed to work there: visa words change nothing
+    if can_work:  # as good as a sponsored visa, and visa words change nothing
+        s += 3
+        reasons.append({"code": "can_work"})
         out["visa"] = None
     elif NO_VISA.search(desc):
         s -= 4
@@ -127,16 +165,19 @@ def score_job(job: dict, profile: dict) -> dict:
 
 def rank(jobs: list[dict], profile: dict, limit: int = 150) -> list[dict]:
     seen, out = set(), []
-    for j in jobs:
+    # Fullest description first, so it is the copy we keep when a job was posted twice.
+    for j in sorted(jobs, key=lambda j: -len(j.get("description") or "")):
         if not j.get("url") or not keep_title(j.get("title", "")):
             continue
         jid = job_id(j.get("company", ""), j.get("title", ""), j.get("place", ""))
-        if jid in seen:
+        keys = {jid, *job_keys(j)}
+        if keys & seen:
+            seen |= keys
             continue
-        seen.add(jid)
+        seen |= keys
         scored = score_job(j, profile)
         scored["id"] = jid
-        scored["description"] = (scored.get("description") or "")[:1500]
+        scored["description"] = (scored.get("description") or "")[:4000]
         out.append(scored)
     out.sort(key=lambda j: (j["score"], j.get("posted") or ""), reverse=True)
     return out[:limit]
