@@ -6,7 +6,8 @@ A Claude plugin for software job seekers. You talk to Claude, and everything sho
 
 ## Features
 
-- **Your places.** Name any cities or countries. Say where you can already work without a visa, and visa wording in those jobs is ignored.
+- **Upload your resume on the page.** PDF, Word, text or Markdown. It is stored with your private page, and Claude reads it from there.
+- **Your places.** Searches all of Europe by default. On the page, leave out countries, remove Europe, or add any country or city. Say where you can already work without a visa, and visa wording in those jobs is ignored.
 - **Job search.** Searches Indeed (62 countries), HelloWork (France) and Arbeitnow (mostly Germany). LinkedIn and Glassdoor are optional. No API key.
 - **Fit score with reasons.** Years asked against yours, seniority, visa sponsorship, required languages, salary shown.
 - **One page.** Review jobs one by one: save, applied, not interested, with undo and keyboard shortcuts. Works on a phone, in light and dark, in English and French.
@@ -29,7 +30,7 @@ Then start a new Claude session and type `/job-hunt:setup`.
 
 | Command | What it does |
 |---|---|
-| `/job-hunt:setup` | Reads your resume, asks where and what you are looking for, creates your page |
+| `/job-hunt:setup` | Creates your page, reads your resume, asks what you are looking for |
 | `/job-hunt:search` | Finds and scores jobs |
 | `/job-hunt:resume <job>` | Builds the tailored resume |
 | `/job-hunt:apply <job>` | Helps with the form or the email |

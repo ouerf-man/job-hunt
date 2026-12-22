@@ -1,4 +1,8 @@
-from score import job_id, job_key, keep_title, rank, score_job, url_key, years_asked
+import json
+import re
+from pathlib import Path
+
+from score import EUROPE, INDEED_COUNTRIES, expand_targets, job_id, job_key, keep_title, rank, score_job, url_key, years_asked
 
 P = {"years": 5, "languages": ["en"]}
 
@@ -128,3 +132,24 @@ def test_url_key_ignores_tracking_only():
 def test_rank_keeps_one_copy_across_places_with_same_link():
     job = {"title": "Backend Engineer", "company": "A", "url": "https://a.co/j/1?utm_source=x", "description": ""}
     assert len(rank([{**job, "place": "Paris"}, {**job, "place": "France", "url": "https://a.co/j/1"}], P)) == 1
+
+
+def test_europe_expands_to_countries():
+    paris = {"label": "Paris", "country": "france", "location": "Paris, France", "match": ["paris"]}
+    spain = {"label": "Spain", "country": "spain", "location": "Spain", "match": [], "canWork": True}
+    europe = {"label": "Europe", "region": "europe", "skip": ["ukraine"], "canWork": True}
+    out = expand_targets([europe, paris, spain])
+    labels = [t["label"] for t in out]
+    assert labels[:2] == ["Paris", "Spain"] and labels.count("Spain") == 1
+    assert "France" in labels and "United Kingdom" in labels and "Ukraine" not in labels
+    work = {t["label"]: t.get("canWork") for t in out}
+    assert work["Germany"] and not work["United Kingdom"]
+    assert [t["country"] for t in expand_targets([])] == list(EUROPE)
+    assert expand_targets([spain]) == [spain]
+
+
+def test_page_knows_the_same_countries():
+    page = (Path(__file__).parents[1] / "page/index.html").read_text(encoding="utf-8")
+    codes = json.loads(re.search(r"const COUNTRIES = (\{.*?\});", page, re.S).group(1))
+    assert sorted(codes) == sorted(INDEED_COUNTRIES)
+    assert json.loads(re.search(r"const EUROPE = (\[.*?\]);", page, re.S).group(1)) == list(EUROPE)

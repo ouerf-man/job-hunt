@@ -42,8 +42,15 @@
   window.sentToClaude = [];
   const comments = {
     canSendToClaude: async () => window.noChat ? "no_session" : "available",
-    anchorFor: async () => ({ path: "x", x: 0, y: 0 }),
+    anchorFor: async el => { if (!el?.isConnected) throw { code: "invalid", message: "detached" }; return ({ path: "x", x: 0, y: 0 }); },
     sendToClaude: async m => { window.sentToClaude.push(m.text); return { threadId: "t", commentId: "c" }; },
   };
-  window.claude = { use: async name => { await new Promise(r => setTimeout(r, 50)); return name === "db" ? db : name === "sample" ? sample : name === "comments" ? comments : null; } };
+  window.assetsLog = [];
+  const assets = {
+    upload: async (b, o) => { await new Promise(r => setTimeout(r, 200)); if ((o?.type || b.type) !== "application/pdf") throw { code: "unsupported_type" }; const id = "a".repeat(31) + window.assetsLog.length; window.assetsLog.push("up " + id + " " + b.size); return { id, url: "/_blob/" + id }; },
+    delete: async id => { window.assetsLog.push("del " + id); return { deleted: true }; },
+  };
+  if (location.search.includes("new")) store.delete("profile/me");
+  window.stub = store; window.claudeRead = () => db.doc("profile/upload").delete();
+  window.claude = { use: async name => { await new Promise(r => setTimeout(r, 50)); return name === "db" ? db : name === "sample" ? sample : name === "comments" ? comments : name === "assets" ? assets : null; } };
 })();

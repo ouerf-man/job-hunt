@@ -5,7 +5,7 @@
 """Search job boards for a profile and write ranked jobs as JSON.
 
 Usage: uv run search.py PROFILE.json --out JOBS.json [--days 30] [--per-search 40]
-       [--arbeitnow-pages 10] [--limit 60]
+       [--arbeitnow-pages 10] [--limit 60, or 100 when a whole region is searched]
 Progress goes to stderr.
 """
 from __future__ import annotations
@@ -22,7 +22,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from score import INDEED_COUNTRIES, rank  # noqa: E402
+from score import INDEED_COUNTRIES, expand_targets, rank  # noqa: E402
 
 ARBEITNOW = "https://www.arbeitnow.com/api/job-board-api"
 UA = {"User-Agent": "job-hunt-plugin/0.1"}
@@ -40,6 +40,17 @@ COUNTRY_CITIES = {
     "luxembourg": ["luxembourg"],
     "switzerland": ["switzerland", "zurich", "zürich", "geneva", "genève", "lausanne", "basel"],
     "austria": ["austria", "vienna", "wien"],
+    "uk": ["united kingdom", "england", "scotland", "wales", "london", "manchester", "edinburgh", "bristol"],
+    "poland": ["poland", "warsaw", "krakow", "kraków", "wroclaw", "wrocław", "gdansk", "gdańsk"],
+    "sweden": ["sweden", "stockholm", "gothenburg", "malmö"],
+    "denmark": ["denmark", "copenhagen", "aarhus"],
+    "norway": ["norway", "oslo", "bergen"],
+    "finland": ["finland", "helsinki", "tampere"],
+    "czech republic": ["czech", "prague", "praha", "brno"],
+    "hungary": ["hungary", "budapest"],
+    "romania": ["romania", "bucharest", "cluj"],
+    "greece": ["greece", "athens", "thessaloniki"],
+    "ukraine": ["ukraine", "kyiv", "lviv"],
 }
 
 
@@ -183,19 +194,24 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--days", type=int, default=30)
     ap.add_argument("--per-search", type=int, default=40)
     ap.add_argument("--arbeitnow-pages", type=int, default=10)
-    ap.add_argument("--limit", type=int, default=60)
+    ap.add_argument("--limit", type=int, default=None)
     a = ap.parse_args(argv)
     profile = json.loads(Path(a.profile).expanduser().read_text(encoding="utf-8"))
 
+    limit = a.limit or (100 if any(t.get("region") for t in profile.get("targets") or [{"region": "europe"}]) else 60)
+    profile["targets"] = expand_targets(profile.get("targets"))
+
     rows, sources = [], {}
     for t in profile["targets"]:
+        # A whole region is many searches: fewer results each keeps it under ten minutes.
+        per_search = min(a.per_search, 20) if t.get("region") else a.per_search
         if t["country"].lower() not in INDEED_COUNTRIES:
             sources[f"indeed:{t['label']}"] = "not available in this country"
         for site in sites_for(t, profile):
             n, err = 0, None
             for role in profile["roles"]:
                 try:
-                    recs = fetch_jobspy(site, role, t, a.days, a.per_search)
+                    recs = fetch_jobspy(site, role, t, a.days, per_search)
                     rows += jobspy_rows(recs, t["label"])
                     n += len(recs)
                 except Exception as e:  # one site failing must not stop the search
@@ -212,7 +228,10 @@ def main(argv: list[str] | None = None) -> None:
         sources["arbeitnow"] = f"{type(e).__name__}: {str(e)[:80]}"
     log(f"arbeitnow -> {sources['arbeitnow']}")
 
-    jobs = rank(rows, profile, a.limit)
+    countries = {t["label"]: t["country"].lower() for t in profile["targets"]}
+    for r in rows:
+        r["country"] = countries.get(r["place"], "")
+    jobs = rank(rows, profile, limit)
     out_path = Path(a.out).expanduser()
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps({"jobs": jobs, "sources": sources, "found": len(rows)},

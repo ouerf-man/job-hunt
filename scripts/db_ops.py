@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from score import job_keys  # noqa: E402
 
 DROP = {"visaTag"}
-MERGE_KEYS = ("score", "reasons", "yearsAsked", "visa", "langRequired")
+MERGE_KEYS = ("score", "reasons", "yearsAsked", "visa", "langRequired", "country")
 DESC_MAX = 600
 DESC_MAX_FILES = 4000
 BATCH_SIZE = 20

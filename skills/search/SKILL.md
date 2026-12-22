@@ -7,7 +7,7 @@ description: Searches job boards (Indeed, HelloWork, Arbeitnow; LinkedIn/Glassdo
 
 Paths: `SCRIPTS` = base + `/../../scripts`; `REF` = base + `/../../references`. Read `REF/artifact-tools.md` and connect this chat to the page ("Buttons on the page"). Config and profile: `~/.job-hunt/config.json`, `~/.job-hunt/profile.json`; if either is missing, run the setup skill first.
 
-1. **Search.** Tell the user it takes 3–10 minutes. Run `<uv> run SCRIPTS/search.py ~/.job-hunt/profile.json --out ~/.job-hunt/work/jobs.json` (keeps the best 60; add `--limit N` for more; in the background if your tools allow, then wait for it).
+1. **Search.** Read `profile/me` from the page and copy its `targets` into `~/.job-hunt/profile.json`: the user can change places on the page, and the page is right. Tell the user where you search and that it takes 3–10 minutes (all of Europe is the slowest). Run `<uv> run SCRIPTS/search.py ~/.job-hunt/profile.json --out ~/.job-hunt/work/jobs.json` (keeps the best 60, or 100 when all of Europe is searched; add `--limit N` for more; in the background if your tools allow, then wait for it).
    Done when `jobs.json` exists.
 2. **Existing jobs.** List the page's whole `jobs` collection so nothing comes back twice. With `db_list`, use `as_file: true`, `limit: 1000` and pass the saved file as it is. Otherwise save `[{"id", "version", "company", "title", "place", "url", "status"}]` for every document (`id` = the part after `jobs/`; page through `nextCursor` until done) to `~/.job-hunt/work/existing.json` (`[]` if none).
    Done when the file holds every job document on the page.

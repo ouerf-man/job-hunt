@@ -16,6 +16,13 @@ INDEED_COUNTRIES = (
     "south africa", "south korea", "spain", "sweden", "switzerland", "taiwan", "thailand", "türkiye", "ukraine",
     "united arab emirates", "uk", "usa", "uruguay", "venezuela", "vietnam",
 )
+# What "Europe" means as one search place. The page keeps the same list (tests compare them).
+EUROPE = ("austria", "belgium", "czech republic", "denmark", "finland", "france", "germany", "greece", "hungary",
+          "ireland", "italy", "luxembourg", "netherlands", "norway", "poland", "portugal", "romania", "spain",
+          "sweden", "switzerland", "uk", "ukraine")
+NO_EU_RIGHTS = {"uk", "ukraine"}  # the right to work in the EU does not cover these
+EUROPE_TARGET = {"label": "Europe", "region": "europe"}
+COUNTRY_NAMES = {"uk": "United Kingdom", "usa": "United States"}
 DROP_TITLE = re.compile(
     r"\b(intern|internship|stage|stagiaire|alternan\w*|apprenti\w*|working student|"
     r"junior|graduate|trainee|becari\w*|prácticas|practicas|principal|director|head of|vp|cto|"
@@ -49,6 +56,22 @@ LANG_REQ = {
     "pt": re.compile(r"(portuguese (is )?(required|mandatory)|fluent (in )?portuguese|"
                      r"português fluente)", re.I),
 }
+
+
+def expand_targets(targets: list[dict] | None) -> list[dict]:
+    """Turn "Europe" into one target per country, minus the skipped ones and those already listed. No target = Europe."""
+    targets = targets or [EUROPE_TARGET]
+    out = [t for t in targets if not t.get("region")]
+    listed = {t["country"].lower() for t in out if not t.get("match")}
+    for region in (t for t in targets if t.get("region") == "europe"):
+        for c in EUROPE:
+            if c in listed or c in (region.get("skip") or []):
+                continue
+            listed.add(c)
+            name = COUNTRY_NAMES.get(c, c.title())
+            out.append({"label": name, "country": c, "location": name, "match": [], "region": "europe",
+                        "canWork": bool(region.get("canWork")) and c not in NO_EU_RIGHTS})
+    return out
 
 
 def job_id(company: str, title: str, place: str) -> str:

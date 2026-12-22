@@ -42,7 +42,7 @@ nav .n{margin-left:6px;background:var(--mark);color:#171716;border-radius:99px;p
 .btn:disabled{opacity:.55;cursor:default;border-color:var(--line)}
 .link{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px;font-weight:500}
 
-select,input[type=search]{min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--lift);padding:8px 10px;width:100%}
+select,input[type=search],input[type=text]{min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--lift);padding:8px 10px;width:100%}
 select:hover,input[type=search]:hover{border-color:var(--mute)}
 ::placeholder{color:var(--mute);opacity:1}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink);flex:none;margin:0}
@@ -122,6 +122,15 @@ code{background:var(--side);border-radius:7px;padding:7px 11px;font:14px/1.45 ui
 .facts-list{display:grid;gap:18px}.facts-list div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 20px}
 .facts-list dt{color:var(--mute)}.facts-list dd{margin:0;font-weight:500}dl{margin:0}
 summary{cursor:pointer}
+.drop{display:grid;justify-items:center;gap:4px;width:100%;padding:26px 20px;border:1.5px dashed var(--mute);border-radius:12px;text-align:center;cursor:pointer;transition:background .15s,border-color .15s}
+.drop:hover,.drop.over{border-color:var(--ink);background:var(--side)}.drop:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.drop b{font-weight:600}.drop svg{width:24px;height:24px;margin-bottom:4px}
+.pick{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.places{display:grid;gap:14px}.places li{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}.places li:last-child{border-bottom:1px solid var(--line)}
+.places .head{display:flex;align-items:center;justify-content:space-between;min-height:40px}.places label{display:flex;gap:10px;align-items:center;min-height:28px}
+.places summary{color:var(--mute);width:max-content;padding:4px 0}.places .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 16px;padding-top:8px}
+.places form{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+.upload{width:100%;display:grid;gap:12px}.empty .upload .acts{justify-content:center}
 .bones{padding:28px;display:grid;gap:14px;max-width:560px}.bones i{height:16px;border-radius:6px;background:var(--side)}.bones i:nth-child(odd){width:62%}
 
 #toast{position:fixed;left:50%;bottom:24px;translate:-50% 20px;opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:11px;padding:10px 16px;display:flex;gap:16px;align-items:center;z-index:9;transition:opacity .18s,translate .18s cubic-bezier(.2,.8,.2,1);max-width:calc(100vw - 32px)}
@@ -141,7 +150,7 @@ summary{cursor:pointer}
   .split.open .side,.split:not(.open) .pane{display:none}
   body.reading .stages{display:none}
   .pane{padding:14px 16px 32px}.back{display:inline-flex;margin:0 0 8px -10px}.job h2{font-size:23px}
-  .btn,select,input[type=search]{min-height:44px}.under>*{padding:10px 0}.under{margin-top:2px}.keys{display:none}
+  .btn,select,input[type=search],input[type=text]{min-height:44px}.places form{grid-template-columns:1fr}.under>*{padding:10px 0}.under{margin-top:2px}.keys{display:none}
   .acts.top{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);margin:0 -16px;padding:10px 16px;z-index:3;order:9}
   .acts.top .main{flex:1 0 100%}.acts.top .btn:not(.main){flex:1 1 auto;padding:8px;white-space:nowrap}.acts.top .btn:not(.main) svg{display:none}
   .iv{grid-template-columns:56px minmax(0,1fr);gap:14px}.iv .day b{font-size:27px}
@@ -167,6 +176,9 @@ const T = {
     noDb: "Open this page in Claude", noDbBody: "Sign in to Claude and open the page there to see your jobs.",
     offline: "Can't reach your data", offlineBody: "Check your connection. This page keeps trying.",
     emptyTitle: "Start with your resume", emptyBody: "Claude reads your resume, then asks where you want to work and what you are looking for.",
+    drop: "Drop your resume here, or choose a file", dropNew: "Upload a new resume", dropKinds: "PDF, Word, text or Markdown, up to 4 MB", uploading: "Saving {f}", another: "Choose another file",
+    ready: "{f} is saved on your page. Send it to Claude to use it.", sendIt: "Send to Claude", viewFile: "Open {f}", noFile: "Set up without a file",
+    upErr: { kind: "This file type doesn't work. Use a PDF, Word (.docx), text or Markdown file.", big: "This file is too big. The limit is 4 MB.", empty: "No text found in this file. Try the PDF version.", save: "The file could not be saved. Try again." },
     start: "Start setup", noJobsTitle: "Find your first jobs", noJobs: "Claude searches the job boards for the places and roles in your profile. It takes a few minutes, and jobs appear here on their own.",
     find: "Find new jobs", inbox: "Check my email", searched: "Last search {d}.", checked: "Email last checked {d}.",
     stage: { review: "To review", saved: "Saved", applied: "Applied", interview: "Interviews", closed: "Closed", all: "All" },
@@ -174,7 +186,7 @@ const T = {
     doneBody: { review: "Look for new jobs, or go back to the ones you saved.", saved: "Save a job to come back to it later.", applied: "When you apply to a job, mark it here so you never apply twice.", interview: "Jobs move here when a company invites you.", closed: "Rejections and jobs you are not interested in land here.", all: "" },
     search: "Search title or company", allPlaces: "All places", best: "Best fit first", newest: "Newest first",
     more: "More filters", anyYears: "Any experience", upTo: "Asks for up to {n} years", remoteOnly: "Remote only",
-    hideLang: "Hide jobs needing a language I don't speak", noMatch: "No job matches these filters.", clear: "Clear filters",
+    hideLang: "Hide jobs needing a language I don't speak", myPlaces: "Only the places in my profile", noMatch: "No job matches these filters.", clear: "Clear filters",
     fit: { strong: "Strong fit", good: "Good fit", low: "Low fit" },
     today: "Today", yesterday: "Yesterday", daysAgo: "{n} days ago", remote: "Remote", keys: ["to move", "save", "not interested"],
     back: "Jobs", open: "Open application", save: "Save", saved: "Saved", iApplied: "I applied", nope: "Not interested", again: "Put back to review",
@@ -188,7 +200,7 @@ const T = {
     lead: { gaps: "Compare this job with your resume: what matches, what is missing, and what to change.", company: "What they do, what they value, and what to expect in the interview.", resume: "A one-page resume written for this job, from the facts in your own resume.", email: "A short application email you can copy and send.", form: "Claude fills the application form with you, and stops before Submit." },
     go: { gaps: "Compare with my resume", company: "Brief me on this company", resume: "Build my resume", email: "Write the email", form: "Help me fill the form" },
     redo: "Write it again", rebuild: "Build it again", thinking: "Claude is writing", copy: "Copy", copied: "Copied", copyMail: "Copy the email",
-    sent: "Sent to Claude at {d}. The result appears here when it is ready.", sending: "Sending", noChat: "No Claude chat is connected to this page right now. Paste this in a Claude chat:",
+    sent: "Sent to Claude at {d}. The result appears here when it is ready.", sending: "Sending", noChat: "No Claude chat is connected to this page right now. Paste this in a Claude chat:", noSend: "The page could not send this ({c}). Paste it in a Claude chat:",
     noConsent: "Not sent: this page needs your permission to message Claude. Press the button again to allow it.",
     noWeb: "Written from Claude's memory, without a web search. Check the facts.",
     sources: "Sources", limit: "Claude is busy. Try again in a minute.", failed: "That didn't work. Try again.",
@@ -196,11 +208,14 @@ const T = {
     noIv: "No interviews yet", noIvBody: "Claude looks through your email for replies and invitations, and asks you before adding anything to your calendar.",
     upcoming: "Coming up", past: "Past interviews", inDays: "In {n} days", tomorrow: "Tomorrow", join: "Join the call", calendar: "Open in calendar", prep: "Prep notes", seeJob: "See the job",
     srcOne: "{s}: {e}", srcBlocked: "blocked the last search", srcNone: "doesn't cover this country",
-    years: "Experience", nYears: "{n} years", targets: "Places", canWork: "{p} (no visa needed)", roles: "Roles", languages: "Languages",
-    baseResume: "Your resume", change: "Change my profile",
+    years: "Experience", nYears: "{n} years", targets: "Places",
+    placesTitle: "Where to search", placesLead: "Changes save on their own. The next search uses these places.", noPlaces: "No place chosen, so the search covers all of Europe.",
+    europe: "Europe", allEurope: "All of Europe", others: "Other countries", canWork: "I can work there without a visa", canWorkEu: "I have the right to work in the EU",
+    nCountries: "{n} countries", addPlace: "Add a country", city: "City (optional)", add: "Add", remove: "Remove {p}", elsewhere: "Country not in the list? Ask Claude to add it.", moreProbs: "{n} more sites or countries failed", roles: "Roles", languages: "Languages",
+    baseResume: "Your resume", resumeText: "Show the text Claude uses", change: "Change my profile",
     langNames: { en: "English", fr: "French", es: "Spanish", de: "German", nl: "Dutch", it: "Italian", pt: "Portuguese" },
     reasons: {
-      senior_title: "The level matches your experience", years_fit: "Asks for {n}+ years, and you have them", years_high: "Asks for {n}+ years, more than you have",
+      senior_title: "The level matches your experience", years_fit: "Asks for {n}+ years, and you have them", years_near: "Asks for {n}+ years, a little more than you have", years_high: "Asks for {n}+ years, more than you have",
       years_low: "Asks for {n}+ years, less than you have", visa: "Mentions visa or relocation help", can_work: "You can work here without a visa", visa_tag: "Listed as offering visas, but the ad doesn't say so",
       no_visa: "Asks for an existing right to work there", lang_required: "Requires {l}", lang_ok: "Requires {l}, and you speak it", salary: "Shows the salary"
     }
@@ -210,6 +225,9 @@ const T = {
     noDb: "Ouvrez cette page dans Claude", noDbBody: "Connectez-vous à Claude et ouvrez la page là-bas pour voir vos offres.",
     offline: "Vos données sont inaccessibles", offlineBody: "Vérifiez la connexion. La page réessaie toute seule.",
     emptyTitle: "Commencez par votre CV", emptyBody: "Claude lit votre CV, puis demande où vous voulez travailler et ce que vous cherchez.",
+    drop: "Déposez votre CV ici, ou choisissez un fichier", dropNew: "Envoyer un nouveau CV", dropKinds: "PDF, Word, texte ou Markdown, 4 Mo maximum", uploading: "Enregistrement de {f}", another: "Choisir un autre fichier",
+    ready: "{f} est enregistré sur votre page. Envoyez-le à Claude pour l'utiliser.", sendIt: "Envoyer à Claude", viewFile: "Ouvrir {f}", noFile: "Commencer sans fichier",
+    upErr: { kind: "Ce type de fichier ne marche pas. Utilisez un PDF, Word (.docx), texte ou Markdown.", big: "Ce fichier est trop gros. La limite est de 4 Mo.", empty: "Aucun texte trouvé dans ce fichier. Essayez la version PDF.", save: "Le fichier n'a pas pu être enregistré. Réessayez." },
     start: "Commencer", noJobsTitle: "Trouvez vos premières offres", noJobs: "Claude cherche sur les sites d'emploi selon les lieux et les postes de votre profil. Cela prend quelques minutes, et les offres arrivent ici toutes seules.",
     find: "Chercher des offres", inbox: "Vérifier mes e-mails", searched: "Dernière recherche : {d}.", checked: "E-mails vérifiés : {d}.",
     stage: { review: "À voir", saved: "Gardées", applied: "Postulé", interview: "Entretiens", closed: "Closes", all: "Toutes" },
@@ -217,7 +235,7 @@ const T = {
     doneBody: { review: "Cherchez de nouvelles offres, ou revenez à celles que vous avez gardées.", saved: "Gardez une offre pour y revenir plus tard.", applied: "Quand vous postulez, notez-le ici pour ne jamais postuler deux fois.", interview: "Les offres arrivent ici quand une entreprise vous invite.", closed: "Les refus et les offres qui ne vous intéressent pas arrivent ici.", all: "" },
     search: "Chercher un poste, une entreprise", allPlaces: "Tous les lieux", best: "Meilleures d'abord", newest: "Récentes d'abord",
     more: "Plus de filtres", anyYears: "Toute expérience", upTo: "Demande jusqu'à {n} ans", remoteOnly: "Télétravail seulement",
-    hideLang: "Masquer celles qui exigent une langue que je ne parle pas", noMatch: "Aucune offre ne correspond à ces filtres.", clear: "Effacer les filtres",
+    hideLang: "Masquer celles qui exigent une langue que je ne parle pas", myPlaces: "Seulement les lieux de mon profil", noMatch: "Aucune offre ne correspond à ces filtres.", clear: "Effacer les filtres",
     fit: { strong: "Très adaptée", good: "Adaptée", low: "Peu adaptée" },
     today: "Aujourd'hui", yesterday: "Hier", daysAgo: "Il y a {n} jours", remote: "Télétravail", keys: ["pour naviguer", "garder", "pas intéressé"],
     back: "Offres", open: "Ouvrir la candidature", save: "Garder", saved: "Gardée", iApplied: "J'ai postulé", nope: "Pas intéressé", again: "Remettre à voir",
@@ -231,7 +249,7 @@ const T = {
     lead: { gaps: "Comparez cette offre avec votre CV : ce qui correspond, ce qui manque et quoi changer.", company: "Ce qu'ils font, leurs valeurs et ce qui vous attend en entretien.", resume: "Un CV d'une page écrit pour cette offre, avec les faits de votre propre CV.", email: "Un court e-mail de candidature à copier et envoyer.", form: "Claude remplit le formulaire avec vous et s'arrête avant l'envoi." },
     go: { gaps: "Comparer avec mon CV", company: "Présenter l'entreprise", resume: "Créer mon CV", email: "Écrire l'e-mail", form: "M'aider avec le formulaire" },
     redo: "Réécrire", rebuild: "Recréer", thinking: "Claude écrit", copy: "Copier", copied: "Copié", copyMail: "Copier l'e-mail",
-    sent: "Envoyé à Claude à {d}. Le résultat arrivera ici dès qu'il est prêt.", sending: "Envoi", noChat: "Aucun chat Claude n'est relié à cette page. Collez ceci dans un chat Claude :",
+    sent: "Envoyé à Claude à {d}. Le résultat arrivera ici dès qu'il est prêt.", sending: "Envoi", noChat: "Aucun chat Claude n'est relié à cette page. Collez ceci dans un chat Claude :", noSend: "La page n'a pas pu l'envoyer ({c}). Collez ceci dans un chat Claude :",
     noConsent: "Pas envoyé : la page a besoin de votre accord pour écrire à Claude. Appuyez encore pour l'autoriser.",
     noWeb: "Écrit de mémoire par Claude, sans recherche web. Vérifiez les faits.",
     sources: "Sources", limit: "Claude est occupé. Réessayez dans une minute.", failed: "Ça n'a pas marché. Réessayez.",
@@ -239,16 +257,22 @@ const T = {
     noIv: "Pas encore d'entretien", noIvBody: "Claude cherche les réponses et les invitations dans vos e-mails, et vous demande avant d'ajouter quoi que ce soit à votre agenda.",
     upcoming: "À venir", past: "Entretiens passés", inDays: "Dans {n} jours", tomorrow: "Demain", join: "Rejoindre l'appel", calendar: "Ouvrir l'agenda", prep: "Notes de préparation", seeJob: "Voir l'offre",
     srcOne: "{s} : {e}", srcBlocked: "a bloqué la dernière recherche", srcNone: "ne couvre pas ce pays",
-    years: "Expérience", nYears: "{n} ans", targets: "Lieux", canWork: "{p} (sans visa)", roles: "Postes", languages: "Langues",
-    baseResume: "Votre CV", change: "Modifier mon profil",
+    years: "Expérience", nYears: "{n} ans", targets: "Lieux",
+    placesTitle: "Où chercher", placesLead: "Les changements s'enregistrent tout seuls. La prochaine recherche utilise ces lieux.", noPlaces: "Aucun lieu choisi : la recherche couvre toute l'Europe.",
+    europe: "Europe", allEurope: "Toute l'Europe", others: "Autres pays", canWork: "Je peux y travailler sans visa", canWorkEu: "J'ai le droit de travailler dans l'UE",
+    nCountries: "{n} pays", addPlace: "Ajouter un pays", city: "Ville (facultatif)", add: "Ajouter", remove: "Retirer {p}", elsewhere: "Pays absent de la liste ? Demandez à Claude de l'ajouter.", moreProbs: "{n} autres sites ou pays en échec", roles: "Postes", languages: "Langues",
+    baseResume: "Votre CV", resumeText: "Afficher le texte que Claude utilise", change: "Modifier mon profil",
     langNames: { en: "Anglais", fr: "Français", es: "Espagnol", de: "Allemand", nl: "Néerlandais", it: "Italien", pt: "Portugais" },
     reasons: {
-      senior_title: "Le niveau correspond à votre expérience", years_fit: "Demande {n}+ ans, et vous les avez", years_high: "Demande {n}+ ans, plus que vous",
+      senior_title: "Le niveau correspond à votre expérience", years_fit: "Demande {n}+ ans, et vous les avez", years_near: "Demande {n}+ ans, un peu plus que vous", years_high: "Demande {n}+ ans, plus que vous",
       years_low: "Demande {n}+ ans, moins que vous", visa: "Parle d'aide au visa ou à la relocalisation", can_work: "Vous pouvez y travailler sans visa", visa_tag: "Classée avec visa, mais l'annonce ne le dit pas",
       no_visa: "Exige déjà le droit de travailler sur place", lang_required: "Exige : {l}", lang_ok: "Exige : {l}, et vous le parlez", salary: "Affiche le salaire"
     }
   }
 };
+// Same lists as scripts/score.py.
+const COUNTRIES = {"argentina": "AR", "australia": "AU", "austria": "AT", "bahrain": "BH", "belgium": "BE", "brazil": "BR", "canada": "CA", "chile": "CL", "china": "CN", "colombia": "CO", "costa rica": "CR", "czech republic": "CZ", "denmark": "DK", "ecuador": "EC", "egypt": "EG", "finland": "FI", "france": "FR", "germany": "DE", "greece": "GR", "hong kong": "HK", "hungary": "HU", "india": "IN", "indonesia": "ID", "ireland": "IE", "israel": "IL", "italy": "IT", "japan": "JP", "kuwait": "KW", "luxembourg": "LU", "malaysia": "MY", "mexico": "MX", "morocco": "MA", "netherlands": "NL", "new zealand": "NZ", "nigeria": "NG", "norway": "NO", "oman": "OM", "pakistan": "PK", "panama": "PA", "peru": "PE", "philippines": "PH", "poland": "PL", "portugal": "PT", "qatar": "QA", "romania": "RO", "saudi arabia": "SA", "singapore": "SG", "south africa": "ZA", "south korea": "KR", "spain": "ES", "sweden": "SE", "switzerland": "CH", "taiwan": "TW", "thailand": "TH", "türkiye": "TR", "ukraine": "UA", "united arab emirates": "AE", "uk": "GB", "usa": "US", "uruguay": "UY", "venezuela": "VE", "vietnam": "VN"};
+const EUROPE = ["austria", "belgium", "czech republic", "denmark", "finland", "france", "germany", "greece", "hungary", "ireland", "italy", "luxembourg", "netherlands", "norway", "poland", "portugal", "romania", "spain", "sweden", "switzerland", "uk", "ukraine"];
 const GOOD = new Set(["senior_title", "years_fit", "visa", "can_work", "lang_ok", "salary"]);
 const BAD = new Set(["no_visa", "years_high", "lang_required"]);
 const STAGES = { review: ["new"], saved: ["saved"], applied: ["applied"], interview: ["interview", "offer"], closed: ["rejected", "hidden"], all: null };
@@ -257,18 +281,19 @@ const SITE = { indeed: "Indeed", hellowork: "HelloWork", linkedin: "LinkedIn", g
 const ICON = {
   check: "M4 12.5l5 5L20 6.5", x: "M6 6l12 12M18 6L6 18", dot: "M12 8v5M12 16.5v.01M12 3a9 9 0 100 18 9 9 0 000-18z",
   out: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5", mark: "M6 4h12v16l-6-4.5L6 20z",
-  back: "M15 5l-7 7 7 7", find: "M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4", mail: "M3 6h18v12H3zM3 7l9 6 9-6"
+  up: "M12 16V4M7 9l5-5 5 5M4 16v4h16v-4", back: "M15 5l-7 7 7 7", find: "M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4", mail: "M3 6h18v12H3zM3 7l9 6 9-6"
 };
 const $ = s => document.querySelector(s);
 const wide = matchMedia("(min-width:761px)");
 
 let lang = "en", tab = "jobs", noDb = false, offline = false;
-let db = null, sample = null, comments = null;
+let db = null, sample = null, comments = null, assets;
+let upload = null, upBusy = "", upErr = "";
 let profile, jobs = null, meta = null, interviews = [];
 let selected = null, reading = false, notes = {}, unsubNotes = null, descOpen = false, prepTab = "gaps";
 let asked = null, toastTimer = 0;
-const blank = { stage: "review", place: "", sort: "best", maxYears: "", remote: false, hideLang: true, q: "" };
-let filters = { ...blank }, moreOpen = false;
+const blank = { stage: "review", place: "", sort: "best", maxYears: "", remote: false, hideLang: true, myPlaces: true, q: "" };
+let filters = { ...blank }, moreOpen = false, euOpen = false;
 const pending = {}, errors = {}, sent = {};
 let ui = null;
 
@@ -344,6 +369,7 @@ const copyBtn = (text, label) => {
    Only fixed words and our own job ids go in: text from a job ad never speaks for the user. */
 const ASK = {
   setup: () => "Set up my job hunt: run /job-hunt:setup.",
+  upload: () => "I uploaded my resume on the page: run /job-hunt:setup and read it from there.",
   profile: () => "I want to change my job hunt profile: run /job-hunt:setup.",
   search: () => "Find new jobs for me: run /job-hunt:search.",
   inbox: () => "Check my email for replies and interviews: run /job-hunt:inbox.",
@@ -357,14 +383,21 @@ async function tell(what, id, node) {
   const key = what + (id || "");
   if (sent[key]?.state === "sending") return;
   const text = ASK[what](id);
-  sent[key] = { state: "sending" }; refresh();
+  sent[key] = { state: "sending" };
   try {
-    const anchor = comments && await comments.canSendToClaude() === "available" ? await comments.anchorFor(node) : null;
-    if (!anchor) sent[key] = { state: "paste", text };
-    else { await comments.sendToClaude({ anchor, text }); sent[key] = { state: "sent", at: new Date() }; }
+    const can = comments ? await comments.canSendToClaude() : "off";
+    if (can !== "available") sent[key] = { state: "paste", text, why: can };
+    else {
+      // Anchor to a node that is on the page: any redraw replaces the button that was clicked.
+      const anchor = await comments.anchorFor(node.isConnected ? node : $("#main"));
+      refresh();
+      await comments.sendToClaude({ anchor, text });
+      sent[key] = { state: "sent", at: new Date() };
+    }
   } catch (e) {
-    const c = e?.code;
-    sent[key] = c === "consent_required" ? { state: "consent" } : c === "rate_limited" ? { state: "limit" } : { state: "paste", text };
+    const c = e?.code || "error";
+    console.warn("send to Claude:", c, e?.message);
+    sent[key] = c === "consent_required" ? { state: "consent" } : c === "rate_limited" ? { state: "limit" } : { state: "paste", text, why: c };
   }
   refresh();
 }
@@ -373,7 +406,7 @@ function told(what, id) {
   const s = sent[what + (id || "")];
   if (!s || s.state === "sending") return null;
   if (s.state === "sent") return el("p", { class: "muted", role: "status" }, t("sent", { d: s.at.toLocaleTimeString(lang, { timeStyle: "short" }) }));
-  if (s.state === "paste") return el("div", { class: "copy" }, el("p", { class: "muted" }, t("noChat")), el("div", {}, el("code", {}, s.text), copyBtn(s.text, t("copy"))));
+  if (s.state === "paste") return el("div", { class: "copy" }, el("p", { class: "muted" }, ["no_session", "claude_unavailable"].includes(s.why) ? t("noChat") : t("noSend", { c: s.why })), el("div", {}, el("code", {}, s.text), copyBtn(s.text, t("copy"))));
   return el("p", { class: "err" }, t(s.state === "consent" ? "noConsent" : "limit"));
 }
 function tellBtn(what, id, label, cls, ic) {
@@ -384,6 +417,16 @@ function tellBtn(what, id, label, cls, ic) {
 
 /* ---- Rules --------------------------------------------------------------------------------- */
 const where = j => [...new Set(String(j.location || j.place || "").split(", "))].join(", ");
+/* Country names in the page's language, from the key ("uk") or from a job's label ("United Kingdom"). */
+const ALIAS = { "united kingdom": "uk", "united states": "usa" };
+const countryKey = s => { const k = String(s || "").trim().toLowerCase(), c = ALIAS[k] || k; return COUNTRIES[c] ? c : null; };
+const title = c => ({ uk: "United Kingdom", usa: "United States" })[c] || c.replace(/(^|\s)\S/g, x => x.toUpperCase());
+function placeName(s) { const c = countryKey(s); return c ? new Intl.DisplayNames([lang], { type: "region" }).of(COUNTRIES[c]) : s === "Europe" ? t("europe") : s; }
+const myTargets = () => profile?.targets?.length ? profile.targets : [{ label: "Europe", region: "europe" }];
+function inMyPlaces(j) {
+  const c = j.country || countryKey(j.place) || countryKey(String(j.location || "").split(",").pop());
+  return !c || myTargets().some(x => x.label === j.place || (x.region ? EUROPE.includes(c) && !(x.skip || []).includes(c) : !x.match?.length && x.country === c));
+}
 const statusOf = j => j.status || "new";
 const fitOf = j => j.score >= 8 ? "strong" : j.score >= 4 ? "good" : "low";
 const fold = s => String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -392,7 +435,7 @@ const appliedBefore = j => { const c = firm(j.company); return c ? jobs.find(o =
 const inStage = (j, st) => !STAGES[st] || STAGES[st].includes(statusOf(j));
 function matches(j) {
   const q = fold(filters.q.trim());
-  return (!filters.place || j.place === filters.place) && (!filters.remote || j.remote) && (!filters.hideLang || !j.langRequired) &&
+  return (!filters.place || j.place === filters.place) && (!filters.remote || j.remote) && (!filters.hideLang || !j.langRequired) && (!filters.myPlaces || statusOf(j) !== "new" || inMyPlaces(j)) &&
     (!filters.maxYears || j.yearsAsked == null || j.yearsAsked <= +filters.maxYears) && (!q || fold(`${j.title} ${j.company}`).includes(q));
 }
 function visible() {
@@ -401,12 +444,13 @@ function visible() {
   return v;
 }
 function sourceProblems() {
-  return Object.entries(meta?.sources || {}).filter(([, v]) => typeof v !== "number").map(([k, v]) => {
+  const all = Object.entries(meta?.sources || {}).filter(([, v]) => typeof v !== "number").map(([k, v]) => {
     const [site, place] = k.split(":");
     const raw = String(v).replace(/^\w+(Error|Exception):\s*/, "");
     const e = /\b(403|429)\b|blocked|rate-limited/i.test(raw) ? t("srcBlocked") : raw.startsWith("not available") ? t("srcNone") : raw;
-    return t("srcOne", { s: (SITE[site] || site) + (place ? ` (${place})` : ""), e });
+    return t("srcOne", { s: (SITE[site] || site) + (place ? ` (${placeName(place)})` : ""), e });
   });
+  return all.length > 3 ? [...all.slice(0, 2), t("moreProbs", { n: all.length - 2 })] : all;
 }
 
 /* ---- Frame --------------------------------------------------------------------------------- */
@@ -439,7 +483,7 @@ function render() {
   document.body.classList.toggle("fixed", false); document.body.classList.toggle("reading", false);
   if (noDb) return main.append(empty(t("noDb"), t("noDbBody")));
   if (profile === undefined) return main.append(offline ? empty(t("offline"), t("offlineBody")) : el("div", { class: "bones", "aria-busy": "true" }, Array.from({ length: 7 }, () => el("i"))));
-  if (profile === null) return main.append(empty(t("emptyTitle"), t("emptyBody"), tellBtn("setup", "", t("start"), "main"), told("setup")));
+  if (profile === null) return main.append(empty(t("emptyTitle"), t("emptyBody"), uploadBox(), !upload && tellBtn("setup", "", t(assets === null ? "start" : "noFile"), assets === null ? "main" : "quiet"), told("setup")));
   if (tab === "interviews") return renderInterviews(main);
   if (tab === "profile") return renderProfile(main);
   if (!jobs) return main.append(el("div", { class: "bones", "aria-busy": "true" }, Array.from({ length: 7 }, () => el("i"))));
@@ -462,11 +506,11 @@ function renderJobs(main) {
     el("aside", { class: "side" },
       el("div", { class: "tools" },
         el("input", { class: "full", type: "search", id: "q", "data-k": "q", placeholder: t("search"), "aria-label": t("search"), value: filters.q, oninput: e => set("q", e.target.value) }),
-        sel("place", t("targets"), [["", t("allPlaces")], ...places.map(p => [p, p])]),
+        sel("place", t("targets"), [["", t("allPlaces")], ...places.map(p => [p, placeName(p)])]),
         sel("sort", t("best"), [["best", t("best")], ["new", t("newest")]]),
         el("details", { class: "full", open: moreOpen, ontoggle: e => { moreOpen = e.target.open; } }, ui.more,
           el("div", { class: "more" }, sel("maxYears", t("years"), [["", t("anyYears")], ...[2, 3, 4, 5, 6, 7, 8].map(n => [String(n), t("upTo", { n })])]),
-            check("remote", t("remoteOnly")), check("hideLang", t("hideLang"))))),
+            check("remote", t("remoteOnly")), check("hideLang", t("hideLang")), check("myPlaces", t("myPlaces"))))),
       ui.top, ui.list,
       el("p", { class: "keys" }, el("kbd", {}, "J K"), " " + t("keys.0") + ", ", el("kbd", {}, "S"), " " + t("keys.1") + ", ", el("kbd", {}, "X"), " " + t("keys.2"))),
     ui.pane);
@@ -479,7 +523,7 @@ function update() {
   ui.stages.replaceChildren(...Object.keys(STAGES).map(st => el("button", { "aria-pressed": String(filters.stage === st), "data-k": "st" + st,
     onclick: () => { filters.stage = st; reading = false; if (wide.matches) selected = null; update(); ui.list.parentNode.scrollTop = 0; } },
     t("stage." + st), el("span", { class: "n" }, jobs.filter(j => inStage(j, st)).length))));
-  const on = (filters.maxYears ? 1 : 0) + (filters.remote ? 1 : 0) + (filters.hideLang ? 1 : 0);
+  const on = (filters.maxYears ? 1 : 0) + (filters.remote ? 1 : 0) + (filters.hideLang ? 1 : 0) + (filters.myPlaces ? 1 : 0);
   ui.more.textContent = t("more") + (on ? ` (${on})` : "");
   const vis = visible();
   if (wide.matches && vis.length && !jobs.some(j => j.id === selected)) choose(vis[0].id);
@@ -491,7 +535,7 @@ function update() {
   detail();
 }
 function nothing() {
-  if (jobs.some(j => inStage(j, filters.stage))) return empty(t("noMatch"), null, el("button", { class: "btn", "data-k": "clear", onclick: () => { filters = { ...blank, stage: filters.stage, hideLang: false }; render(); } }, t("clear")));
+  if (jobs.some(j => inStage(j, filters.stage))) return empty(t("noMatch"), null, el("button", { class: "btn", "data-k": "clear", onclick: () => { filters = { ...blank, stage: filters.stage, hideLang: false, myPlaces: false }; render(); } }, t("clear")));
   return empty(t("done." + filters.stage), t("doneBody." + filters.stage), filters.stage === "review" && tellBtn("search", "", t("find"), "main", "find"), filters.stage === "applied" && tellBtn("inbox", "", t("inbox"), "", "mail"), filters.stage === "applied" && told("inbox"));
 }
 function row(j) {
@@ -548,8 +592,9 @@ function detail() {
     : st === "hidden" ? [b(t("again"), "new"), open]
     : [open, b(st === "saved" ? t("saved") : t("save"), st === "saved" ? "new" : "saved", "", "mark", st === "saved"), b(t("iApplied"), "applied", "", "check"), b(t("nope"), "hidden", "quiet")];
   const reasons = (j.reasons || []).map(r => {
-    const c = GOOD.has(r.code) ? "g" : BAD.has(r.code) ? "b" : "w";
-    return el("li", { class: c }, icon(c === "g" ? "check" : c === "b" ? "x" : "dot"), el("span", {}, t("reasons." + r.code, { n: r.n, l: r.lang ? t("langNames." + r.lang) : "" })));
+    const code = r.code === "years_fit" && r.n > profile.years ? "years_near" : r.code;
+    const c = GOOD.has(code) ? "g" : BAD.has(code) ? "b" : "w";
+    return el("li", { class: c }, icon(c === "g" ? "check" : c === "b" ? "x" : "dot"), el("span", {}, t("reasons." + code, { n: r.n, l: r.lang ? t("langNames." + r.lang) : "" })));
   });
   const long = (j.description || "").length > 500, f = fitOf(j);
   ui.pane.replaceChildren(
@@ -628,6 +673,85 @@ async function ask(j, kind) {
   } finally { pending[key] = false; redraw(); }
 }
 
+/* ---- Resume upload --------------------------------------------------------------------------
+   A PDF is stored with the page. Word and text files are read here and saved as text, because a
+   page cannot store Word files. `profile/upload` waits there until Claude reads it in setup. */
+const fileLink = f => f?.assetId && /^[\w-]{8,64}$/.test(f.assetId) ? el("p", {}, ext("/_blob/" + f.assetId, "", t("viewFile", { f: f.name || "PDF" }))) : null;
+function uploadBox() {
+  if (assets === null) return null;
+  const input = cls => el("input", { class: "pick", type: "file", "data-k": "pick" + cls, accept: ".pdf,.docx,.txt,.md,application/pdf,text/plain,text/markdown", onchange: e => takeFile(e.target.files[0]) });
+  const err = upErr && el("p", { class: "err", role: "alert" }, t("upErr." + upErr));
+  if (upBusy) return el("div", { class: "upload" }, el("p", { class: "muted", role: "status" }, t("uploading", { f: upBusy })));
+  if (upload) return el("div", { class: "upload" }, el("p", {}, t("ready", { f: upload.name })),
+    el("div", { class: "acts" }, tellBtn("upload", "", t("sendIt"), "main"), el("label", { class: "btn quiet" }, input("2"), t("another"))), told("upload"), err);
+  const zone = el("label", { class: "drop", ondragover: e => { e.preventDefault(); zone.classList.add("over"); }, ondragleave: () => zone.classList.remove("over"),
+    ondrop: e => { e.preventDefault(); takeFile(e.dataTransfer.files[0]); } },
+    input(""), icon("up"), el("b", {}, t(profile ? "dropNew" : "drop")), el("span", { class: "small muted" }, t("dropKinds")));
+  return el("div", { class: "upload" }, zone, err);
+}
+async function takeFile(file) {
+  if (!file || upBusy || !db) return;
+  const kind = (file.name.match(/\.(pdf|docx|txt|md)$/i) || [])[1]?.toLowerCase();
+  upErr = !kind ? "kind" : file.size > 4 * 1024 * 1024 ? "big" : "";
+  if (upErr) return refresh();
+  upBusy = file.name; refresh();
+  const old = upload?.assetId;
+  try {
+    const doc = { name: file.name.slice(0, 120), kind, uploaded: new Date().toISOString() };
+    if (kind === "pdf") {
+      if (await file.slice(0, 5).text() !== "%PDF-") throw "kind";
+      doc.assetId = (await assets.upload(file, { type: "application/pdf" })).id;
+    } else {
+      doc.text = (kind === "docx" ? await docxText(file).catch(() => { throw "kind"; }) : await file.text()).trim().slice(0, 60000);
+      if (doc.text.length < 40) throw "empty";
+    }
+    await db.doc("profile/upload").set(doc);
+    upload = doc; delete sent.upload;
+    if (old) assets.delete(old).catch(() => {});  // replaced before Claude ever read it
+  } catch (e) { upErr = e === "kind" || e === "empty" ? e : e?.code === "unsupported_type" ? "kind" : e?.code === "too_large" ? "big" : "save"; }
+  finally { upBusy = ""; refresh(); }
+}
+/* The text of a .docx (a zip of XML): headers first, then the body, with headings, bullets and links kept. */
+async function docxText(file) {
+  const buf = await file.arrayBuffer(), v = new DataView(buf), files = {};
+  let end = buf.byteLength - 22;
+  while (end >= 0 && v.getUint32(end, true) !== 0x06054b50) end--;
+  if (end < 0) throw new Error("not a zip");
+  for (let i = 0, p = v.getUint32(end + 16, true); i < v.getUint16(end + 10, true); i++) {
+    const nameLen = v.getUint16(p + 28, true), name = new TextDecoder().decode(new Uint8Array(buf, p + 46, nameLen));
+    if (/^word\/(document|header\d*)\.xml$|^word\/_rels\/(document|header\d*)\.xml\.rels$/.test(name)) {
+      const at = v.getUint32(p + 42, true), from = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true);
+      let part = new Blob([new Uint8Array(buf, from, v.getUint32(p + 20, true))]);
+      if (v.getUint16(p + 10, true) === 8) part = await new Response(part.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();
+      files[name] = new DOMParser().parseFromString(await part.text(), "application/xml");
+    }
+    p += 46 + nameLen + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  if (!files["word/document.xml"]) throw new Error("not a Word file");
+  const up = (n, name) => { while (n && n.localName !== name) n = n.parentElement; return n; };
+  const attr = (n, name) => [...(n?.attributes || [])].find(a => a.localName === name)?.value || "";
+  const lines = [];
+  for (const name of Object.keys(files).filter(n => !n.endsWith(".rels")).sort().reverse()) {
+    const rels = Object.fromEntries([...(files[name.replace("word/", "word/_rels/") + ".rels"]?.getElementsByTagNameNS("*", "Relationship") || [])].map(r => [r.getAttribute("Id"), r.getAttribute("Target")]));
+    for (const par of files[name].getElementsByTagNameNS("*", "p")) {
+      if (par.parentElement.localName === "Fallback" || up(par, "Fallback")) continue;
+      let s = "", link = null;
+      const close = () => { const u = link && rels[attr(link, "id")]; if (u && /^(https?|mailto):/.test(u) && !s.includes(u.replace(/^mailto:/, ""))) s += ` (${u.replace(/^mailto:/, "")})`; };
+      for (const n of par.getElementsByTagNameNS("*", "*")) {
+        if (!["t", "tab", "br"].includes(n.localName) || n.parentElement.localName !== "r" || up(n, "p") !== par) continue;
+        const h = up(n, "hyperlink");
+        if (h !== link) { close(); link = h; }
+        s += n.localName === "t" ? n.textContent : n.localName === "tab" ? " " : "\n";
+      }
+      close();
+      if (!s.trim()) continue;
+      const style = attr(par.getElementsByTagNameNS("*", "pStyle")[0], "val");
+      lines.push((/^(heading|titre|title)/i.test(style) ? "\n## " : par.getElementsByTagNameNS("*", "numPr").length || /^list/i.test(style) ? "- " : "") + s.trim());
+    }
+  }
+  return lines.join("\n");
+}
+
 /* ---- Interviews and profile ---------------------------------------------------------------- */
 function renderInterviews(main) {
   const check = [tellBtn("inbox", "", t("inbox"), interviews.length ? "" : "main", "mail"), told("inbox"), meta?.lastInbox && el("p", { class: "muted small" }, t("checked", { d: fmtDate(meta.lastInbox, true) }))];
@@ -647,14 +771,49 @@ function renderInterviews(main) {
     next.length > 0 && el("section", { style: "display:grid;gap:24px" }, el("h2", {}, t("upcoming")), next.map(iv => card(iv, false))),
     past.length > 0 && el("section", { style: "display:grid;gap:24px" }, el("h2", {}, t("past")), past.map(iv => card(iv, true)))));
 }
+async function savePlaces(next) {
+  const was = profile.targets; profile.targets = next; errors.places = null; refresh();
+  try { await db.doc("profile/me").update({ targets: next, updated: new Date().toISOString() }); }
+  catch { profile.targets = was; errors.places = t("failed"); refresh(); }
+}
+function placesBox() {
+  const list = profile.targets || [], put = (i, x) => savePlaces(list.map((y, k) => k === i ? { ...y, ...x } : y));
+  const tick = (key, on, label, fn) => el("label", {}, el("input", { type: "checkbox", "data-k": key, checked: on, onchange: e => fn(e.target.checked) }), label);
+  const row = (x, i) => {
+    const skip = x.skip || [], name = x.match?.length ? x.location : placeName(x.label);
+    return el("li", {}, el("div", { class: "head" }, el("b", {}, name),
+        el("button", { class: "btn quiet", "aria-label": t("remove", { p: name }), "data-k": "rm" + i, onclick: () => savePlaces(list.filter((_, k) => k !== i)) }, icon("x"))),
+      tick("cw" + i, !!x.canWork, t(x.region ? "canWorkEu" : "canWork"), on => put(i, { canWork: on })),
+      x.region && el("details", { open: euOpen, ontoggle: e => { euOpen = e.target.open; } }, el("summary", {}, t("nCountries", { n: EUROPE.length - skip.length })),
+        el("div", { class: "grid" }, EUROPE.map(c => [c, placeName(c)]).sort((a, b) => a[1].localeCompare(b[1], lang)).map(([c, n]) => tick("eu" + c, !skip.includes(c), n, on => put(i, { skip: on ? skip.filter(s => s !== c) : [...skip, c] }))))));
+  };
+  const opts = cs => cs.map(c => [c, placeName(c)]).sort((a, b) => a[1].localeCompare(b[1], lang)).map(([v, l]) => el("option", { value: v }, l));
+  const country = el("select", { "aria-label": t("addPlace"), "data-k": "addc" }, el("option", { value: "" }, t("addPlace")), !list.some(x => x.region) && el("option", { value: "europe" }, t("allEurope")),
+    el("optgroup", { label: t("europe") }, opts(EUROPE)), el("optgroup", { label: t("others") }, opts(Object.keys(COUNTRIES).filter(c => !EUROPE.includes(c)))));
+  const city = el("input", { type: "text", "aria-label": t("city"), placeholder: t("city"), maxlength: 60, "data-k": "addt" });
+  const add = e => {
+    e.preventDefault();
+    const c = country.value, name = city.value.replace(/[^\p{L}\p{N} .'’-]/gu, "").trim();
+    if (!c) return country.focus();
+    const x = c === "europe" ? { label: "Europe", region: "europe" } : name ? { label: name, country: c, location: `${name}, ${title(c)}`, match: [name.toLowerCase()], canWork: false } : { label: title(c), country: c, location: title(c), match: [], canWork: false };
+    if (!list.some(y => y.label === x.label)) savePlaces(c === "europe" ? [x, ...list] : [...list, x]);
+  };
+  return el("section", { class: "places" }, el("h2", {}, t("placesTitle")), el("p", { class: "muted" }, t(list.length ? "placesLead" : "noPlaces")),
+    list.length > 0 && el("ul", {}, list.map(row)),
+    el("form", { onsubmit: add }, country, city, el("button", { class: "btn", type: "submit", "data-k": "addb" }, t("add"))),
+    errors.places && el("p", { class: "err", role: "alert" }, errors.places),
+    el("p", { class: "small muted" }, t("elsewhere")));
+}
 function renderProfile(main) {
   const p = profile, line = (k, v) => el("div", {}, el("dt", {}, t(k)), el("dd", {}, v));
   main.append(el("div", { class: "page" },
     el("h2", {}, p.name || ""),
-    el("dl", { class: "facts-list" }, line("roles", (p.roles || []).join(", ")), line("targets", (p.targets || []).map(x => x.canWork ? t("canWork", { p: x.label }) : x.label).join(", ")),
+    el("dl", { class: "facts-list" }, line("roles", (p.roles || []).join(", ")), 
       line("years", t("nYears", { n: p.years ?? "?" })), line("languages", (p.languages || []).map(l => pick(T[lang].langNames, l) || l).join(", "))),
     el("div", { class: "acts" }, tellBtn("profile", "", t("change")), told("profile")),
-    el("section", { style: "display:grid;gap:16px" }, el("h2", {}, t("baseResume")), prose(p.resumeText || ""))));
+    el("section", { style: "display:grid;gap:16px" }, el("h2", {}, t("baseResume")), uploadBox(), fileLink(p.resumeFile),
+      p.resumeText && el("details", {}, el("summary", {}, t("resumeText")), el("div", { style: "margin-top:12px" }, prose(p.resumeText)))),
+    placesBox()));
 }
 
 /* ---- Start --------------------------------------------------------------------------------- */
@@ -664,6 +823,7 @@ $("#lang").addEventListener("click", () => {
   if (db && profile) db.doc("profile/me").update({ uiLang: lang }).catch(() => {});
 });
 wide.addEventListener("change", () => refresh());
+for (const ev of ["dragover", "drop"]) addEventListener(ev, e => e.preventDefault());  // a missed drop must not leave the page
 addEventListener("keydown", e => {
   if (!ui || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
   const k = e.key.toLowerCase(), list = visible(), at = list.findIndex(j => j.id === selected), j = jobs.find(x => x.id === selected);
@@ -682,6 +842,7 @@ async function start(was) {
   const timer = setTimeout(() => { if (profile === undefined) { offline = true; render(); } }, 10000);
   claude.use("sample").then(s => { sample = s; if (ui) keepFocus(detail); });
   claude.use("comments").then(c => { comments = c; });
+  claude.use("assets").then(a => { assets = a; if (tab === "profile" || !profile) refresh(); });
   db = await claude.use("db");
   if (!db) { clearTimeout(timer); noDb = true; return render(); }
   db.doc("profile/me").onSnapshot(s => {
@@ -693,6 +854,11 @@ async function start(was) {
     if (profile) { delete sent.setup; delete sent.profile; }
     chrome(); if (first || tab !== "jobs" || !ui) render();
   }, () => { clearTimeout(timer); offline = true; if (profile === undefined) render(); });
+  db.doc("profile/upload").onSnapshot(s => {
+    const had = upload; upload = s.exists ? s.data() : null;
+    if (had && !upload) delete sent.upload;  // Claude read it
+    if (!upBusy && (had || upload) && (tab === "profile" || !profile)) refresh();
+  }, () => {});
   db.collection("jobs").orderBy("score", "desc").limit(1000).onSnapshot(s => {
     const places = new Set((jobs || []).map(j => j.place));
     jobs = s.docs.map(d => ({ ...d.data(), id: d.id }));
