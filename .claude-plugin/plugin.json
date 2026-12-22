@@ -3,5 +3,6 @@
   "version": "0.1.0",
   "description": "Find software jobs in the cities and countries you choose, see what each job needs, tailor an ATS resume, prepare interviews and follow replies. Everything shows on one page.",
   "author": { "name": "Raed Ouerfelli" },
+  "license": "MIT",
   "keywords": ["jobs", "resume", "ats", "interview"]
 }

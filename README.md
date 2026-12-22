@@ -39,4 +39,8 @@ Your profile and jobs are stored in your own Claude page and in `~/.job-hunt/`. 
 
 ## Development
 
-`uv run pytest`. Third-party work and licences: [THIRD_PARTY.md](THIRD_PARTY.md).
+`uv run pytest`.
+
+## Licence
+
+[MIT](LICENSE). Third-party work and licences: [THIRD_PARTY.md](THIRD_PARTY.md).
