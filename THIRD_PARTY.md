@@ -8,8 +8,8 @@
 | srbhr/Resume-Matcher | Apache-2.0 | ATS score weights and approach (`scripts/ats_score.py`, own code) |
 | yangshun/tech-interview-handbook | MIT | structure of `references/interview-prep.md` (own words) |
 | ai-job-search-dev/ai-job-search | MIT | "every claim must already be in the CV" form rule |
-| microsoft/markitdown | MIT | reading resumes (dependency) |
-| py-pdf/pypdf | BSD-3-Clause | PDF checks (dependency) |
+| microsoft/markitdown | MIT | reading Word resumes (dependency) |
+| py-pdf/pypdf | BSD-3-Clause | reading PDF resumes, PDF checks (dependency) |
 | tectonic-typesetting/tectonic | MIT | LaTeX engine (downloaded on first use) |
 
 ## sb2nov/resume licence

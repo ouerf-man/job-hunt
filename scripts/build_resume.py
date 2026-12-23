@@ -17,6 +17,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -46,6 +47,15 @@ def compile_pdf(tex: Path) -> Path:
     if r.returncode != 0:
         raise RuntimeError("Tectonic failed:\n" + (r.stderr or r.stdout)[-2000:])
     return tex.with_suffix(".pdf")
+
+
+def letters(value) -> set[str]:
+    """Every letter used in a string, or in all the strings of a JSON value."""
+    if isinstance(value, dict):
+        return set().union(*(letters(v) for v in value.values()))
+    if isinstance(value, list):
+        return set().union(*(letters(v) for v in value))
+    return {c for c in unicodedata.normalize("NFKC", str(value or "")).lower() if c.isalpha()}
 
 
 def check_pdf(pdf: Path, lang: str, sections: list[str]) -> dict:
@@ -82,12 +92,18 @@ def main(argv: list[str] | None = None) -> dict:
     pdf = compile_pdf(tex)
     sections = [s for s in ("work", "education", "skills") if resume.get(s)]
     report = check_pdf(pdf, resume.get("lang", "en"), sections)
+    # A letter the font does not have is left out of the PDF without an error.
+    lost = sorted(letters({k: v for k, v in resume.items() if k != "lang"}) - letters(report["text"]))
+    report["checks"]["noLostLetters"] = not lost
+    if lost:
+        report.update({"ok": False, "lostLetters": lost})
     (out / "resume.txt").write_text(report.pop("text"), encoding="utf-8")
     report["ats"] = None
     if a.job:
         job = json.loads(Path(a.job).expanduser().read_text(encoding="utf-8"))
         report["ats"] = ats((out / "resume.txt").read_text(encoding="utf-8"),
-                            job.get("title", ""), job.get("description", ""))
+                            job.get("title", ""), job.get("description", ""), job.get("skills"),
+                            job.get("company", ""))
     report.update({"pdf": str(pdf), "tex": str(tex)})
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")

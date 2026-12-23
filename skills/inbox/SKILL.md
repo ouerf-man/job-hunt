@@ -1,6 +1,6 @@
 ---
 name: inbox
-description: Checks the user's Gmail for replies to their job applications, updates each job's status on the Job Hunt page, finds interview invitations and, after the user confirms, adds them to Google Calendar with prep notes (company mission and values, technical topics, questions). Use when the user types /job-hunt:inbox, opens Claude to check on applications, or asks if companies replied; also when the page sends "Check my email for replies".
+description: Checks the user's Gmail for replies to their job applications, updates each job's status on the Job Hunt page, finds interview invitations and, after the user confirms, adds them to Google Calendar with prep notes (company mission and values, topics to revise, questions). Use when the user types /job-hunt:inbox, opens Claude to check on applications, or asks if companies replied; also when the page sends "Check my email for replies".
 ---
 
 # Job hunt · inbox

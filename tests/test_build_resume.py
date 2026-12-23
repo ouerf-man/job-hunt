@@ -24,7 +24,8 @@ def test_pick_asset():
 def test_build_passes_checks(tmp_path):
     job = tmp_path / "job.json"
     job.write_text(json.dumps({"title": "Senior Python Engineer",
-                               "description": "Python, Django, PostgreSQL, Kubernetes."}))
+                               "description": "Python, Django, PostgreSQL, Kubernetes.",
+                               "skills": ["Python", "Django", "PostgreSQL", "Kubernetes"]}))
     out = build_resume.main([str(FIX), str(tmp_path / "out"), "--job", str(job)])
     assert out["ok"], out["checks"]
     assert out["pages"] == 1
@@ -37,3 +38,8 @@ def test_safe_name():
     assert build_resume.safe_name('A: B*C? "D" <E> |F\\G') == "A- B-C- -D- -E- -F-G"
     assert len(build_resume.safe_name("x" * 200)) == 80
     assert build_resume.safe_name("  ..  ") == "resume"
+
+
+def test_letters_finds_what_the_font_would_lose():
+    lost = build_resume.letters({"name": "Łukasz", "skills": ["العربية", "SEO"]}) - build_resume.letters("Łukasz SEO")
+    assert "ع" in lost and "ł" not in lost

@@ -41,3 +41,10 @@ def test_link_label_has_no_scheme_and_no_bare_colon():
 def test_education_joins_degree_and_area():
     r = {**R, "education": [{"institution": "INSAT", "studyType": "Engineering degree", "area": "Software Engineering"}]}
     assert "{Engineering degree, Software Engineering}" in render(r)
+
+
+def test_dates_are_written_as_months():
+    from resume_tex import HEADINGS, dates
+    assert dates("2024-01", "", HEADINGS["fr"], "fr") == "janv. 2024 -- Aujourd'hui"
+    assert dates("2022-09", "2023-12", HEADINGS["en"], "en") == "Sep 2022 -- Dec 2023"
+    assert dates("2019", "", HEADINGS["en"], "en") == "2019 -- Present"

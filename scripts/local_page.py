@@ -25,8 +25,11 @@ from db_ops import DESC_MAX_FILES, build_ops  # noqa: E402
 STATUSES = {"new": "To review", "saved": "Saved", "applied": "Applied", "interview": "Interviews",
             "offer": "Offers", "rejected": "Rejected", "hidden": "Not interested"}
 ORDER = ("interview", "offer", "applied", "saved", "new", "rejected", "hidden")
-REASONS = {"senior_title": "level matches your experience", "years_fit": "asks for {n}+ years",
+REASONS = {"role": "one of your kinds of job", "skills": "mentions {n} of your skills",
+           "lang_ad": "written in {lang}",
+           "senior_title": "level matches your experience", "years_fit": "asks for {n}+ years",
            "years_high": "asks for {n}+ years, more than you have", "years_low": "asks for only {n}+ years",
+           "visa_unknown": "does not mention visas",
            "visa": "mentions visa or relocation help", "can_work": "you need no visa there",
            "visa_tag": "listed as offering visas, the ad does not say so",
            "no_visa": "asks for an existing right to work there", "lang_required": "requires {lang}",

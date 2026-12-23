@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Job Hunt</title>
-<meta name="claude:search" content="A personal job search tracker, like a small applicant CRM. Review software job offers one by one, save them, mark them applied or not interested, see why each one fits, compare it with a resume, prepare interviews. A list of jobs on the left, the chosen job on the right, black on white with a yellow highlighter.">
+<meta name="claude:search" content="A personal job search tracker, like a small applicant CRM. Review job offers one by one, save them, mark them applied or not interested, see why each one fits, compare it with a resume, prepare interviews. A list of jobs on the left, the chosen job on the right, black on white with a yellow highlighter.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;
@@ -176,7 +176,7 @@ const T = {
     title: "Job Hunt", jobs: "Jobs", interviews: "Interviews", profile: "Profile", other: "Français",
     noDb: "Open this page in Claude", noDbBody: "Sign in to Claude and open the page there to see your jobs.",
     offline: "Can't reach your data", offlineBody: "Check your connection. This page keeps trying.",
-    emptyTitle: "Start with your resume", emptyBody: "Claude reads your resume, then asks where you want to work and what you are looking for.",
+    emptyTitle: "Start with your resume", emptyBody: "Claude reads your resume and finds the jobs that match it: marketing, sales, design, software and more. You only choose where.",
     drop: "Drop your resume here, or choose a file", dropNew: "Upload a new resume", dropKinds: "PDF, Word, text or Markdown, up to 4 MB", uploading: "Saving {f}", another: "Choose another file",
     ready: "{f} is saved on your page. Send it to Claude to use it.", sendIt: "Send to Claude", viewFile: "Open {f}", noFile: "Set up without a file",
     upErr: { kind: "This file type doesn't work. Use a PDF, Word (.docx), text or Markdown file.", big: "This file is too big. The limit is 4 MB.", empty: "No text found in this file. Try the PDF version.", save: "The file could not be saved. Try again." },
@@ -201,7 +201,7 @@ const T = {
     lead: { gaps: "Compare this job with your resume: what matches, what is missing, and what to change.", company: "What they do, what they value, and what to expect in the interview.", resume: "A one-page resume written for this job, from the facts in your own resume.", email: "A short application email you can copy and send.", form: "Claude fills the application form with you, and stops before Submit." },
     go: { gaps: "Compare with my resume", company: "Brief me on this company", resume: "Build my resume", email: "Write the email", form: "Help me fill the form" },
     redo: "Write it again", rebuild: "Build it again", thinking: "Claude is writing", copy: "Copy", copied: "Copied", copyMail: "Copy the email",
-    sent: "Sent to Claude at {d}. The result appears here when it is ready.", sending: "Sending", noChat: "No Claude chat is connected to this page right now. Paste this in a Claude chat:", noSend: "The page could not send this ({c}). Paste it in a Claude chat:",
+    sent: "Sent at {d}. Now open your Claude chat and say yes: Claude asks before it starts. The result appears here.", sending: "Sending", noChat: "No Claude chat is connected to this page right now. Paste this in a Claude chat:", noSend: "The page could not send this ({c}). Paste it in a Claude chat:",
     noConsent: "Not sent: this page needs your permission to message Claude. Press the button again to allow it.",
     noWeb: "Written from Claude's memory, without a web search. Check the facts.",
     sources: "Sources", limit: "Claude is busy. Try again in a minute.", failed: "That didn't work. Try again.",
@@ -214,18 +214,19 @@ const T = {
     europe: "Europe", allEurope: "All of Europe", others: "Other countries", canWork: "I can work there without a visa", canWorkEu: "I have the right to work in the EU",
     nCountries: "{n} countries", addPlace: "Add a country", city: "City (optional)", add: "Add", remove: "Remove {p}", elsewhere: "Country not in the list? Ask Claude to add it.", moreProbs: "{n} more sites or countries failed", roles: "Roles", languages: "Languages",
     baseResume: "Your resume", resumeText: "Show the text Claude uses", change: "Change my profile",
-    langNames: { en: "English", fr: "French", es: "Spanish", de: "German", nl: "Dutch", it: "Italian", pt: "Portuguese" },
+    langNames: { en: "English", fr: "French", es: "Spanish", de: "German", nl: "Dutch", it: "Italian", pt: "Portuguese", pl: "Polish", sv: "Swedish", da: "Danish", no: "Norwegian", fi: "Finnish", cs: "Czech", hu: "Hungarian", ro: "Romanian", el: "Greek", uk: "Ukrainian" },
     reasons: {
+      role: "One of the jobs you are looking for", skills: "Mentions {n} of your skills", lang_ad: "The ad is written in {l}, which you don't speak",
       senior_title: "The level matches your experience", years_fit: "Asks for {n}+ years, and you have them", years_near: "Asks for {n}+ years, a little more than you have", years_high: "Asks for {n}+ years, more than you have",
       years_low: "Asks for {n}+ years, less than you have", visa: "Mentions visa or relocation help", can_work: "You can work here without a visa", visa_tag: "Listed as offering visas, but the ad doesn't say so",
-      no_visa: "Asks for an existing right to work there", lang_required: "Requires {l}", lang_ok: "Requires {l}, and you speak it", salary: "Shows the salary"
+      visa_unknown: "Doesn't say if they help with a visa", no_visa: "Asks for an existing right to work there", lang_required: "Requires {l}", lang_ok: "Requires {l}, and you speak it", salary: "Shows the salary"
     }
   },
   fr: {
     title: "Job Hunt", jobs: "Offres", interviews: "Entretiens", profile: "Profil", other: "English",
     noDb: "Ouvrez cette page dans Claude", noDbBody: "Connectez-vous à Claude et ouvrez la page là-bas pour voir vos offres.",
     offline: "Vos données sont inaccessibles", offlineBody: "Vérifiez la connexion. La page réessaie toute seule.",
-    emptyTitle: "Commencez par votre CV", emptyBody: "Claude lit votre CV, puis demande où vous voulez travailler et ce que vous cherchez.",
+    emptyTitle: "Commencez par votre CV", emptyBody: "Claude lit votre CV et cherche les offres qui y correspondent : marketing, vente, design, développement et plus. Vous choisissez seulement où.",
     drop: "Déposez votre CV ici, ou choisissez un fichier", dropNew: "Envoyer un nouveau CV", dropKinds: "PDF, Word, texte ou Markdown, 4 Mo maximum", uploading: "Enregistrement de {f}", another: "Choisir un autre fichier",
     ready: "{f} est enregistré sur votre page. Envoyez-le à Claude pour l'utiliser.", sendIt: "Envoyer à Claude", viewFile: "Ouvrir {f}", noFile: "Commencer sans fichier",
     upErr: { kind: "Ce type de fichier ne marche pas. Utilisez un PDF, Word (.docx), texte ou Markdown.", big: "Ce fichier est trop gros. La limite est de 4 Mo.", empty: "Aucun texte trouvé dans ce fichier. Essayez la version PDF.", save: "Le fichier n'a pas pu être enregistré. Réessayez." },
@@ -250,7 +251,7 @@ const T = {
     lead: { gaps: "Comparez cette offre avec votre CV : ce qui correspond, ce qui manque et quoi changer.", company: "Ce qu'ils font, leurs valeurs et ce qui vous attend en entretien.", resume: "Un CV d'une page écrit pour cette offre, avec les faits de votre propre CV.", email: "Un court e-mail de candidature à copier et envoyer.", form: "Claude remplit le formulaire avec vous et s'arrête avant l'envoi." },
     go: { gaps: "Comparer avec mon CV", company: "Présenter l'entreprise", resume: "Créer mon CV", email: "Écrire l'e-mail", form: "M'aider avec le formulaire" },
     redo: "Réécrire", rebuild: "Recréer", thinking: "Claude écrit", copy: "Copier", copied: "Copié", copyMail: "Copier l'e-mail",
-    sent: "Envoyé à Claude à {d}. Le résultat arrivera ici dès qu'il est prêt.", sending: "Envoi", noChat: "Aucun chat Claude n'est relié à cette page. Collez ceci dans un chat Claude :", noSend: "La page n'a pas pu l'envoyer ({c}). Collez ceci dans un chat Claude :",
+    sent: "Envoyé à {d}. Ouvrez maintenant votre chat Claude et dites oui : Claude demande avant de commencer. Le résultat arrivera ici.", sending: "Envoi", noChat: "Aucun chat Claude n'est relié à cette page. Collez ceci dans un chat Claude :", noSend: "La page n'a pas pu l'envoyer ({c}). Collez ceci dans un chat Claude :",
     noConsent: "Pas envoyé : la page a besoin de votre accord pour écrire à Claude. Appuyez encore pour l'autoriser.",
     noWeb: "Écrit de mémoire par Claude, sans recherche web. Vérifiez les faits.",
     sources: "Sources", limit: "Claude est occupé. Réessayez dans une minute.", failed: "Ça n'a pas marché. Réessayez.",
@@ -263,19 +264,20 @@ const T = {
     europe: "Europe", allEurope: "Toute l'Europe", others: "Autres pays", canWork: "Je peux y travailler sans visa", canWorkEu: "J'ai le droit de travailler dans l'UE",
     nCountries: "{n} pays", addPlace: "Ajouter un pays", city: "Ville (facultatif)", add: "Ajouter", remove: "Retirer {p}", elsewhere: "Pays absent de la liste ? Demandez à Claude de l'ajouter.", moreProbs: "{n} autres sites ou pays en échec", roles: "Postes", languages: "Langues",
     baseResume: "Votre CV", resumeText: "Afficher le texte que Claude utilise", change: "Modifier mon profil",
-    langNames: { en: "Anglais", fr: "Français", es: "Espagnol", de: "Allemand", nl: "Néerlandais", it: "Italien", pt: "Portugais" },
+    langNames: { en: "Anglais", fr: "Français", es: "Espagnol", de: "Allemand", nl: "Néerlandais", it: "Italien", pt: "Portugais", pl: "Polonais", sv: "Suédois", da: "Danois", no: "Norvégien", fi: "Finnois", cs: "Tchèque", hu: "Hongrois", ro: "Roumain", el: "Grec", uk: "Ukrainien" },
     reasons: {
+      role: "Un des postes que vous cherchez", skills: "Cite {n} de vos compétences", lang_ad: "Annonce écrite en : {l}, que vous ne parlez pas",
       senior_title: "Le niveau correspond à votre expérience", years_fit: "Demande {n}+ ans, et vous les avez", years_near: "Demande {n}+ ans, un peu plus que vous", years_high: "Demande {n}+ ans, plus que vous",
       years_low: "Demande {n}+ ans, moins que vous", visa: "Parle d'aide au visa ou à la relocalisation", can_work: "Vous pouvez y travailler sans visa", visa_tag: "Classée avec visa, mais l'annonce ne le dit pas",
-      no_visa: "Exige déjà le droit de travailler sur place", lang_required: "Exige : {l}", lang_ok: "Exige : {l}, et vous le parlez", salary: "Affiche le salaire"
+      visa_unknown: "Ne dit pas s'ils aident pour le visa", no_visa: "Exige déjà le droit de travailler sur place", lang_required: "Exige : {l}", lang_ok: "Exige : {l}, et vous le parlez", salary: "Affiche le salaire"
     }
   }
 };
 // Same lists as scripts/score.py.
 const COUNTRIES = {"argentina": "AR", "australia": "AU", "austria": "AT", "bahrain": "BH", "belgium": "BE", "brazil": "BR", "canada": "CA", "chile": "CL", "china": "CN", "colombia": "CO", "costa rica": "CR", "czech republic": "CZ", "denmark": "DK", "ecuador": "EC", "egypt": "EG", "finland": "FI", "france": "FR", "germany": "DE", "greece": "GR", "hong kong": "HK", "hungary": "HU", "india": "IN", "indonesia": "ID", "ireland": "IE", "israel": "IL", "italy": "IT", "japan": "JP", "kuwait": "KW", "luxembourg": "LU", "malaysia": "MY", "mexico": "MX", "morocco": "MA", "netherlands": "NL", "new zealand": "NZ", "nigeria": "NG", "norway": "NO", "oman": "OM", "pakistan": "PK", "panama": "PA", "peru": "PE", "philippines": "PH", "poland": "PL", "portugal": "PT", "qatar": "QA", "romania": "RO", "saudi arabia": "SA", "singapore": "SG", "south africa": "ZA", "south korea": "KR", "spain": "ES", "sweden": "SE", "switzerland": "CH", "taiwan": "TW", "thailand": "TH", "türkiye": "TR", "ukraine": "UA", "united arab emirates": "AE", "uk": "GB", "usa": "US", "uruguay": "UY", "venezuela": "VE", "vietnam": "VN"};
 const EUROPE = ["austria", "belgium", "czech republic", "denmark", "finland", "france", "germany", "greece", "hungary", "ireland", "italy", "luxembourg", "netherlands", "norway", "poland", "portugal", "romania", "spain", "sweden", "switzerland", "uk", "ukraine"];
-const GOOD = new Set(["senior_title", "years_fit", "visa", "can_work", "lang_ok", "salary"]);
-const BAD = new Set(["no_visa", "years_high", "lang_required"]);
+const GOOD = new Set(["role", "skills", "senior_title", "years_fit", "visa", "can_work", "lang_ok", "salary"]);
+const BAD = new Set(["no_visa", "years_high", "lang_required", "lang_ad"]);
 const STAGES = { review: ["new"], saved: ["saved"], applied: ["applied"], interview: ["interview", "offer"], closed: ["rejected", "hidden"], all: null };
 const SENT = new Set(["applied", "interview", "offer", "rejected"]);
 const SITE = { indeed: "Indeed", hellowork: "HelloWork", linkedin: "LinkedIn", glassdoor: "Glassdoor", arbeitnow: "Arbeitnow" };
@@ -303,6 +305,11 @@ function t(key, vars) {
   let s = pick(T[lang], key) ?? pick(T.en, key) ?? key;
   for (const [k, v] of Object.entries(vars || {})) s = s.split("{" + k + "}").join(String(v ?? ""));
   return s;
+}
+/* The browser knows the languages our list does not ("ar" → "Arabic"). */
+function langName(code) {
+  if (T[lang].langNames[code]) return T[lang].langNames[code];
+  try { const s = new Intl.DisplayNames([lang], { type: "language" }).of(code); return s[0].toUpperCase() + s.slice(1); } catch { return code; }
 }
 function el(tag, attrs, ...kids) {
   const n = document.createElement(tag);
@@ -341,7 +348,7 @@ function ago(s) {
 function prose(text) {
   const box = el("div", { class: "prose" });
   let list = null;
-  const clean = s => s.replace(/\\([^\w\s])/g, "$1").replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").trim();
+  const clean = s => s.replace(/\\([^\w\s])/g, "$1").replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").trim().replace(/^\*([^*].*[^*])\*$/, "$1");
   const inline = s => clean(s).split(/\*\*(.+?)\*\*/g).map((p, i) => i % 2 ? el("b", {}, p) : p.replace(/\*\*|__/g, ""));
   const cap = s => s === s.toUpperCase() ? s[0] + s.slice(1).toLowerCase() : s;
   for (const raw of String(text || "").replace(/\r/g, "").split("\n")) {
@@ -592,10 +599,10 @@ function detail() {
     ? [el("select", { "aria-label": t("where"), "data-k": "stage", disabled: pending[key], onchange: e => setStatus(j, e.target.value) }, ["applied", "interview", "offer", "rejected", "new"].map(s => el("option", { value: s, selected: s === st }, t("status." + s)))), open]
     : st === "hidden" ? [b(t("again"), "new"), open]
     : [open, b(st === "saved" ? t("saved") : t("save"), st === "saved" ? "new" : "saved", "", "mark", st === "saved"), b(t("iApplied"), "applied", "", "check"), b(t("nope"), "hidden", "quiet")];
-  const reasons = (j.reasons || []).map(r => {
+  const reasons = (j.reasons || []).filter(r => pick(T.en.reasons, r.code)).map(r => {
     const code = r.code === "years_fit" && r.n > profile.years ? "years_near" : r.code;
     const c = GOOD.has(code) ? "g" : BAD.has(code) ? "b" : "w";
-    return el("li", { class: c }, icon(c === "g" ? "check" : c === "b" ? "x" : "dot"), el("span", {}, t("reasons." + code, { n: r.n, l: r.lang ? t("langNames." + r.lang) : "" })));
+    return el("li", { class: c }, icon(c === "g" ? "check" : c === "b" ? "x" : "dot"), el("span", {}, t("reasons." + code, { n: r.n, l: r.lang ? langName(r.lang) : "" })));
   });
   const long = (j.description || "").length > 500, f = fitOf(j);
   ui.pane.replaceChildren(
@@ -651,8 +658,8 @@ function resumePanel(j) {
 function prompt(j, kind, web) {
   const L = lang === "fr" ? "French" : "English";
   const job = `Job: ${j.title} at ${j.company} (${j.location || j.place}).\n\nJob description:\n${j.description || "(none)"}`;
-  if (kind === "gaps") return `You help a job seeker compare their resume with one job.\n\nBase resume:\n${profile.resumeText || ""}\n\n${job}\n\nWrite in ${L}, plain text, no tables, with these headings:\nMATCHES: up to 5 things the job asks for that the resume shows.\nMISSING: what the job asks for that the resume does not show, most important first. For each, say whether it looks like a real gap or something the person may have but did not write.\nCHANGES: up to 6 concrete edits to the resume for this job (which section, what to write). Use only facts already in the resume; never invent experience. Where the person may have a skill, ask them instead of adding it.\nPut each heading on its own line and each point on its own line starting with "- ". Under 250 words.`;
-  if (kind === "company") return `Brief a candidate who is applying to ${j.company} for the role "${j.title}" in ${j.location || j.place}.${web ? " Search the web for current facts and cite them." : " Answer from what you know and say clearly when you are unsure."}\nWrite in ${L}, plain text, with these headings, each on its own line: MISSION, VALUES, PRODUCT AND CUSTOMERS, RECENT NEWS, WHAT TO KNOW FOR THE INTERVIEW (5 short points: technical topics from the job and how the company works), QUESTIONS TO ASK (3). Start each point with "- ".\nIf you cannot find something, say so; do not guess. Under 300 words.\n\nPublic job posting, for context:\n${(j.description || "").slice(0, 1500)}`;
+  if (kind === "gaps") return `You help a job seeker compare their resume with one job.\n\nBase resume:\n${profile.resumeText || ""}\n\n${job}\n\nWrite in ${L}, plain text, no tables, with these headings (capital letters, translated into ${L}):\nMATCHES: up to 5 things the job asks for that the resume shows.\nMISSING: what the job asks for that the resume does not show, most important first. For each, say whether it looks like a real gap or something the person may have but did not write.\nCHANGES: up to 6 concrete edits to the resume for this job (which section, what to write). Use only facts already in the resume; never invent experience. Where the person may have a skill, ask them instead of adding it.\nPut each heading on its own line and each point on its own line starting with "- ". Under 250 words.`;
+  if (kind === "company") return `Brief a candidate who is applying to ${j.company} for the role "${j.title}" in ${j.location || j.place}.${web ? " Search the web for current facts and cite them." : " Answer from what you know and say clearly when you are unsure."}\nWrite in ${L}, plain text, with these headings (capital letters, translated into ${L}), each on its own line: MISSION, VALUES, PRODUCT AND CUSTOMERS, RECENT NEWS, WHAT TO KNOW FOR THE INTERVIEW (5 short points: topics to revise from the job and how the company works), QUESTIONS TO ASK (3). Start each point with "- ".\nIf you cannot find something, say so; do not guess. Under 300 words.\n\nPublic job posting, for context:\n${(j.description || "").slice(0, 1500)}`;
   return `Write a short application email from the candidate for this job.\n\nCandidate resume:\n${profile.resumeText || ""}\n\n${job}\n\nRules: write in the job posting's language (French if the posting is in French, Spanish if in Spanish, otherwise ${L}); plain text only, no Markdown and no asterisks; first line "Subject: ..."; under 160 words; give 2 specific reasons they fit, taken only from the resume; say the resume is attached; close politely with the candidate's name. Plain text.`;
 }
 async function ask(j, kind) {
@@ -810,8 +817,8 @@ function renderProfile(main) {
   const p = profile, line = (k, v) => el("div", {}, el("dt", {}, t(k)), el("dd", {}, v));
   main.append(el("div", { class: "page" },
     el("h2", {}, p.name || ""),
-    el("dl", { class: "facts-list" }, line("roles", (p.roles || []).join(", ")), 
-      line("years", t("nYears", { n: p.years ?? "?" })), line("languages", (p.languages || []).map(l => pick(T[lang].langNames, l) || l).join(", "))),
+    el("dl", { class: "facts-list" }, line("roles", [...(p.roles || []), ...Object.values(p.localRoles || {}).flat()].join(", ")), 
+      line("years", t("nYears", { n: p.years ?? "?" })), line("languages", (p.languages || []).map(langName).join(", "))),
     el("div", { class: "acts" }, tellBtn("profile", "", t("change")), told("profile")),
     el("section", { style: "display:grid;gap:16px" }, el("h2", {}, t("baseResume")), uploadBox(), fileLink(p.resumeFile),
       p.resumeText && el("details", {}, el("summary", {}, t("resumeText")), el("div", { style: "margin-top:12px" }, prose(p.resumeText)))),
@@ -850,9 +857,9 @@ async function start(was) {
   db.doc("profile/me").onSnapshot(s => {
     if (!s.exists && s.metadata.fromCache) return;
     clearTimeout(timer); offline = false;
-    const first = profile === undefined;
+    const first = profile === undefined, isNew = !profile;
     profile = s.exists ? s.data() : null;
-    if (first && profile?.uiLang && T[profile.uiLang]) lang = profile.uiLang;
+    if (isNew && profile?.uiLang && T[profile.uiLang]) lang = profile.uiLang;
     if (profile) { delete sent.setup; delete sent.profile; }
     chrome(); if (first || tab !== "jobs" || !ui) render();
   }, () => { clearTimeout(timer); offline = true; if (profile === undefined) render(); });

@@ -97,3 +97,17 @@ def test_blocked_site_is_reported(monkeypatch):
         raise AssertionError("expected an error")
     except RuntimeError as e:
         assert "403" in str(e)
+
+
+def test_local_roles_only_where_the_language_is_used():
+    p = {"roles": ["marketing manager"], "localRoles": {"fr": ["chargé de marketing"], "de": ["Marketing Referent"]}}
+    assert search.roles_for({"country": "france"}, p) == ["marketing manager", "chargé de marketing"]
+    assert search.roles_for({"country": "spain"}, p) == ["marketing manager"]
+    assert len(search.roles_for({"country": "switzerland"}, p)) == 3
+
+
+def test_salary_keeps_the_currency_the_ad_uses():
+    from search import fmt_salary
+    row = {"min_amount": 105000, "max_amount": 125000, "currency": "EUR", "interval": "yearly"}
+    assert fmt_salary({**row, "description": "Pay: $105,000-$125,000"}) == "105k–125k USD/yearly"
+    assert fmt_salary({**row, "description": "Pay: 105.000 €"}) == "105k–125k EUR/yearly"

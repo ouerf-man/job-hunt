@@ -53,6 +53,14 @@ COUNTRY_CITIES = {
     "greece": ["greece", "athens", "thessaloniki"],
     "ukraine": ["ukraine", "kyiv", "lviv"],
 }
+# Languages of job titles in each country, to add the user's roles in that language (`localRoles`).
+COUNTRY_LANGS = {
+    "france": ["fr"], "belgium": ["fr", "nl"], "luxembourg": ["fr"], "switzerland": ["de", "fr"], "morocco": ["fr"],
+    "canada": ["fr"], "germany": ["de"], "austria": ["de"], "netherlands": ["nl"], "italy": ["it"],
+    "portugal": ["pt"], "brazil": ["pt"], "spain": ["es"], "argentina": ["es"], "chile": ["es"], "colombia": ["es"],
+    "costa rica": ["es"], "ecuador": ["es"], "mexico": ["es"], "panama": ["es"], "peru": ["es"], "uruguay": ["es"],
+    "venezuela": ["es"],
+}
 
 
 def log(msg: str) -> None:
@@ -101,7 +109,11 @@ def fmt_salary(r: dict) -> str:
     def k(v):
         return f"{int(v) // 1000}k" if v and v >= 1000 else (str(int(v)) if v else "?")
 
-    return f"{k(lo)}–{k(hi)} {r.get('currency') or ''}/{r.get('interval') or ''}".strip()
+    currency = r.get("currency") or ""
+    # Indeed labels every salary with the country's currency; the ad itself says "$105,000" for a US job posted in Germany.
+    if currency != "USD" and lo and f"${int(lo):,}" in str(r.get("description") or "").replace("\\", ""):
+        currency = "USD"
+    return f"{k(lo)}–{k(hi)} {currency}/{r.get('interval') or ''}".strip()
 
 
 def jobspy_rows(records: list[dict], place: str) -> list[dict]:
@@ -155,6 +167,12 @@ def sites_for(target: dict, profile: dict) -> list[str]:
         sites.append("hellowork")
     sites += [s for s in profile.get("extraSites", []) if s in ("linkedin", "glassdoor")]
     return sites
+
+
+def roles_for(target: dict, profile: dict) -> list[str]:
+    local = profile.get("localRoles") or {}
+    langs = COUNTRY_LANGS.get(target["country"].lower(), [])
+    return list(dict.fromkeys([*profile["roles"], *(r for lang in langs for r in local.get(lang, []))]))
 
 
 class _Errors(logging.Handler):
@@ -219,7 +237,7 @@ def main(argv: list[str] | None = None) -> None:
             sources[f"indeed:{t['label']}"] = "not available in this country"
         for site in sites_for(t, profile):
             n, err = 0, None
-            for role in profile["roles"]:
+            for role in roles_for(t, profile):
                 try:
                     recs = fetch_jobspy(site, role, t, a.days, per_search)
                     rows += jobspy_rows(recs, t["label"])

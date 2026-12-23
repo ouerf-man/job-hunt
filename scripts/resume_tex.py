@@ -13,6 +13,11 @@ HEADINGS = {
     "es": {"summary": "Perfil", "work": "Experiencia", "education": "Formación", "skills": "Habilidades",
            "projects": "Proyectos", "present": "Actualidad"},
 }
+MONTHS = {
+    "en": "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(),
+    "fr": "janv. févr. mars avr. mai juin juil. août sept. oct. nov. déc.".split(),
+    "es": "ene. feb. mar. abr. may. jun. jul. ago. sept. oct. nov. dic.".split(),
+}
 BABEL = {"en": "english", "fr": "french", "es": "spanish"}
 _ESC = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_",
         "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}"}
@@ -32,7 +37,14 @@ def link_label(label: str) -> str:
     return esc(label).replace(":", r"\string:")
 
 
-def dates(start, end, h) -> str:
+def month(value, lang: str) -> str:
+    """"2024-01" -> "Jan 2024" / "janv. 2024"; anything else (a year, free text) stays as written."""
+    m = re.fullmatch(r"(\d{4})-(\d{1,2})(?:-\d{1,2})?", str(value or "").strip())
+    return f"{MONTHS[lang][int(m[2]) - 1]} {m[1]}" if m and 1 <= int(m[2]) <= 12 else str(value or "")
+
+
+def dates(start, end, h, lang: str = "en") -> str:
+    start, end = month(start, lang), month(end, lang)
     if not start and not end:
         return ""
     return f"{esc(start)} -- {esc(end) if end else esc(h['present'])}"
@@ -63,7 +75,7 @@ def render(resume: dict) -> str:
     if resume.get("work"):
         body += [rf"\section{{{h['work']}}}", r"\resumeSubHeadingListStart"]
         for w in resume["work"]:
-            body.append(rf"\resumeSubheading{{{esc(w.get('position'))}}}{{{dates(w.get('startDate'), w.get('endDate'), h)}}}"
+            body.append(rf"\resumeSubheading{{{esc(w.get('position'))}}}{{{dates(w.get('startDate'), w.get('endDate'), h, lang)}}}"
                         rf"{{{esc(w.get('company'))}}}{{{esc(w.get('location'))}}}")
             body += items(w.get("highlights") or [])
         body.append(r"\resumeSubHeadingListEnd")
@@ -80,10 +92,10 @@ def render(resume: dict) -> str:
         for e in resume["education"]:
             degree = ", ".join(x for x in (e.get("studyType"), e.get("area")) if x)
             body.append(rf"\resumeSubheading{{{esc(e.get('institution'))}}}{{{esc(e.get('location'))}}}"
-                        rf"{{{esc(degree)}}}{{{dates(e.get('startDate'), e.get('endDate'), h)}}}")
+                        rf"{{{esc(degree)}}}{{{dates(e.get('startDate'), e.get('endDate'), h, lang)}}}")
         body.append(r"\resumeSubHeadingListEnd")
     if resume.get("skills"):
-        body += [rf"\section{{{h['skills']}}}", r"\begin{itemize}[leftmargin=0.15in, label={}]", r"\small{\item{"]
+        body += [rf"\section{{{h['skills']}}}", r"\begin{itemize}[leftmargin=0.15in, label={}, topsep=6pt, itemsep=2pt, parsep=0pt]", r"\small{\item{"]
         body += [rf"\textbf{{{esc(s.get('name'))}}}: {esc(', '.join(s.get('keywords') or []))} \\" for s in resume["skills"]]
         body += [r"}}", r"\end{itemize}"]
     tex = TEMPLATE.read_text(encoding="utf-8")
