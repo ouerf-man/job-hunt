@@ -1,6 +1,6 @@
 # Artifact tools
 
-The user's Claude has one of these tool sets. Use whichever is present.
+The user's Claude has one of these tool sets. Use whichever is present. If you have neither (ChatGPT, for example), follow `without-page.md` instead of this file.
 
 | Need | Built-in Artifact tool | claude-artifacts tools |
 |---|---|---|

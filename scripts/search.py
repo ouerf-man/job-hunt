@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10,<3.14"
-# dependencies = ["python-jobspy>=1.1.80"]
+# dependencies = ["python-jobspy>=1.1.80", "certifi"]
 # ///
 """Search job boards for a profile and write ranked jobs as JSON.
 
@@ -15,6 +15,7 @@ import html
 import json
 import logging
 import re
+import ssl
 import sys
 import time
 import urllib.error
@@ -113,12 +114,21 @@ def jobspy_rows(records: list[dict], place: str) -> list[dict]:
     } for r in records]
 
 
+def tls() -> ssl.SSLContext:
+    """System certificates plus certifi's: some sandboxes hide the system ones."""
+    import certifi
+
+    ctx = ssl.create_default_context()
+    ctx.load_verify_locations(certifi.where())
+    return ctx
+
+
 def http_json(url: str) -> dict:
     req = urllib.request.Request(url, headers=UA)
     for wait in (0, 20, 60, 120):
         time.sleep(wait)
         try:
-            with urllib.request.urlopen(req, timeout=30) as r:
+            with urllib.request.urlopen(req, timeout=30, context=tls()) as r:
                 return json.load(r)
         except urllib.error.HTTPError as e:
             if e.code != 429:

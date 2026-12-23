@@ -20,7 +20,7 @@ from pathlib import Path
 SKILLS = [
     "python", "java", "javascript", "typescript", "golang", "rust", "c++", "c#", ".net", "kotlin", "swift",
     "scala", "ruby", "php", "elixir", "node.js", "react", "angular", "vue", "next.js", "django", "flask",
-    "fastapi", "spring", "spring boot", "rails", "laravel", "graphql", "rest api", "grpc", "sql",
+    "fastapi", "spring", "spring boot", "ruby on rails", "laravel", "graphql", "rest api", "grpc", "sql",
     "postgresql", "mysql", "mongodb", "redis", "elasticsearch", "kafka", "rabbitmq", "spark", "airflow",
     "dbt", "snowflake", "bigquery", "aws", "gcp", "azure", "docker", "kubernetes", "terraform", "ansible",
     "ci/cd", "jenkins", "github actions", "gitlab", "linux", "bash", "microservices", "distributed systems",
@@ -32,7 +32,10 @@ SKILLS = [
 STOP = set("""a an and are as at be by for from has have in is it its of on or our that the their this to we
 will with you your le la les des du de et en un une pour par sur avec dans vous nous est sont au aux ce ces
 qui que el los las y con para por del una uno es su sus experience years year team work working role job
-company strong good knowledge skills ability looking join build building""".split())
+company strong good knowledge skills ability looking join build building new one more every across through top make
+making using use used other all any each into than what who how when where which while can may must should them they
+its it's we're you'll we'll including based well like also help helping want need needs ensure great best world global
+customers people part around within between both most many such per via own etc""".split())
 SECTION_GROUPS = [
     ("experience", "expérience", "experiencia", "work history", "employment"),
     ("education", "formation", "éducation", "educación", "formación"),

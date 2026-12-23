@@ -31,3 +31,9 @@ def test_score_parts_and_missing():
 def test_french_headings_count():
     fr = "Expérience\nIngénieur 2019 2023\nFormation\nMaster\nCompétences\nPython"
     assert score(fr, "Ingénieur Python", "Python")["parts"]["sections"] == 1.0
+
+
+def test_payment_rails_and_filler_words_are_not_skills():
+    r = score("Jane Doe", "Backend Engineer", "New payment rails for every customer. One more bank, new rails.")
+    assert r["missingSkills"] == []
+    assert not {"new", "every", "one", "more"} & set(r["missingKeywords"])

@@ -97,6 +97,7 @@ kbd{font:inherit;font-weight:600;color:var(--ink)}
 .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);margin-bottom:18px}
 .tabs button{flex:none;border:0;background:none;padding:9px 12px;color:var(--mute);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;gap:6px;align-items:center}
 .tabs button:hover{color:var(--ink)}
+.tabs button:focus-visible{outline-offset:-3px}
 .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink);font-weight:600}
 .tabs svg{width:15px;height:15px;color:var(--good)}
 .panel{display:grid;gap:14px;justify-items:start}
@@ -652,7 +653,7 @@ function prompt(j, kind, web) {
   const job = `Job: ${j.title} at ${j.company} (${j.location || j.place}).\n\nJob description:\n${j.description || "(none)"}`;
   if (kind === "gaps") return `You help a job seeker compare their resume with one job.\n\nBase resume:\n${profile.resumeText || ""}\n\n${job}\n\nWrite in ${L}, plain text, no tables, with these headings:\nMATCHES: up to 5 things the job asks for that the resume shows.\nMISSING: what the job asks for that the resume does not show, most important first. For each, say whether it looks like a real gap or something the person may have but did not write.\nCHANGES: up to 6 concrete edits to the resume for this job (which section, what to write). Use only facts already in the resume; never invent experience. Where the person may have a skill, ask them instead of adding it.\nPut each heading on its own line and each point on its own line starting with "- ". Under 250 words.`;
   if (kind === "company") return `Brief a candidate who is applying to ${j.company} for the role "${j.title}" in ${j.location || j.place}.${web ? " Search the web for current facts and cite them." : " Answer from what you know and say clearly when you are unsure."}\nWrite in ${L}, plain text, with these headings, each on its own line: MISSION, VALUES, PRODUCT AND CUSTOMERS, RECENT NEWS, WHAT TO KNOW FOR THE INTERVIEW (5 short points: technical topics from the job and how the company works), QUESTIONS TO ASK (3). Start each point with "- ".\nIf you cannot find something, say so; do not guess. Under 300 words.\n\nPublic job posting, for context:\n${(j.description || "").slice(0, 1500)}`;
-  return `Write a short application email from the candidate for this job.\n\nCandidate resume:\n${profile.resumeText || ""}\n\n${job}\n\nRules: write in the job posting's language (French if the posting is in French, Spanish if in Spanish, otherwise ${L}); first line "Subject: ..."; under 160 words; give 2 specific reasons they fit, taken only from the resume; say the resume is attached; close politely with the candidate's name. Plain text.`;
+  return `Write a short application email from the candidate for this job.\n\nCandidate resume:\n${profile.resumeText || ""}\n\n${job}\n\nRules: write in the job posting's language (French if the posting is in French, Spanish if in Spanish, otherwise ${L}); plain text only, no Markdown and no asterisks; first line "Subject: ..."; under 160 words; give 2 specific reasons they fit, taken only from the resume; say the resume is attached; close politely with the candidate's name. Plain text.`;
 }
 async function ask(j, kind) {
   const key = j.id + kind, redraw = () => { if (selected === j.id) keepFocus(detail); };
@@ -664,7 +665,8 @@ async function ask(j, kind) {
     const opts = { onText: ({ text }) => { pending[key] = text || true; redraw(); } };
     if (web) opts.webSearch = true;
     const res = await sample(prompt(j, kind, web), opts);
-    const note = { job: j.id, kind, text: res.text || "", sources: (res.sources || []).slice(0, 8).map(s => ({ url: s.url, title: s.title || "" })), web, lang, updated: new Date().toISOString() };
+    const plain = kind === "email" ? (res.text || "").replace(/\*\*/g, "") : res.text || "";
+    const note = { job: j.id, kind, text: plain, sources: (res.sources || []).slice(0, 8).map(s => ({ url: s.url, title: s.title || "" })), web, lang, updated: new Date().toISOString() };
     await db.doc(`notes/${j.id}__${kind}`).set(note);
     if (selected === j.id) notes[kind] = note;
   } catch (e) {

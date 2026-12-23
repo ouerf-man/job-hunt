@@ -1,8 +1,8 @@
 # Job Hunt
 
-A Claude plugin for software job seekers. You talk to Claude, and everything shows on one page in your own Claude account: jobs, tailored resumes, interview prep and replies.
+A plugin for software job seekers. You talk to Claude, and everything shows on one page in your own Claude account: jobs, tailored resumes, interview prep and replies. It also works in ChatGPT (Codex), without the live page.
 
-> Version 0.1, early. The scripts are tested; the full flow inside Claude is still being tried out.
+> Version 0.1, early. The search, the resume and the page's texts are tested; the buttons that message Claude and the email check are still being tried out.
 
 ## Features
 
@@ -28,6 +28,17 @@ claude plugin install job-hunt@job-hunt
 
 Then start a new Claude session and type `/job-hunt:setup`.
 
+### ChatGPT (Codex)
+
+```bash
+codex plugin marketplace add ouerf-man/job-hunt
+codex plugin add job-hunt@job-hunt
+```
+
+Then start a new chat and type `$job-hunt:setup`. Commands start with `$` instead of `/`. The live page and its buttons need Claude: in Codex your jobs go into `~/Documents/Job Hunt/Jobs.html`, and you ask for the rest in the chat.
+
+### Commands
+
 | Command | What it does |
 |---|---|
 | `/job-hunt:setup` | Creates your page, reads your resume, asks what you are looking for |
@@ -35,6 +46,11 @@ Then start a new Claude session and type `/job-hunt:setup`.
 | `/job-hunt:resume <job>` | Builds the tailored resume |
 | `/job-hunt:apply <job>` | Helps with the form or the email |
 | `/job-hunt:inbox` | Checks replies and interviews |
+
+## Limits
+
+- Made for developers and engineers with some experience: ads with junior, internship, apprenticeship, manager or director in the title are removed, and so are jobs such as data analyst or tester.
+- Indeed does not cover every country (Tunisia, for example). LinkedIn can be turned on, but its ads arrive without their text.
 
 ## Your data
 
