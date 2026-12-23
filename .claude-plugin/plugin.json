@@ -1,6 +1,6 @@
 {
   "name": "job-hunt",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Find software jobs in the cities and countries you choose, see what each job needs, tailor an ATS resume, prepare interviews and follow replies. Everything shows on one page.",
   "author": { "name": "Raed Ouerfelli" },
   "license": "MIT",
