@@ -1,6 +1,6 @@
 {
   "name": "job-hunt",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Upload your resume and find matching jobs (marketing, sales, design, software and more) in the cities and countries you choose, see what each job needs, tailor an ATS resume, prepare interviews and follow replies. Everything shows on one page.",
   "author": { "name": "Raed Ouerfelli" },
   "license": "MIT",
